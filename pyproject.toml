@@ -1,0 +1,27 @@
+[project]
+name = "persona-lab"
+version = "0.1.0"
+description = "Hands-on labs: Persona Vectors, Emergent Misalignment, SAE persona features, Dead Salmons, CoT faithfulness"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "torch>=2.5",
+  "transformers>=4.46",
+  "accelerate",
+  "peft",
+  "datasets",
+  "numpy",
+  "pandas",
+  "scikit-learn",
+  "matplotlib",
+  "plotly",
+  "streamlit",
+  "jupyter",
+  "nbconvert",
+  "ipykernel",
+  "tqdm",
+  "huggingface_hub",
+  "safetensors",
+]
+
+[tool.uv]
+package = false

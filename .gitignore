@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+third_party/
+ckpt/
+results/cache/
+.DS_Store
+results/**/*_acts.pt
+results/**/*acts*.pt
+logs/
+scratch/
