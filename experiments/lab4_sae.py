@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -16,7 +17,7 @@ from tqdm import tqdm
 from transformers import PreTrainedModel, PreTrainedTokenizerBase
 
 from common.activations import get_token_activations
-from common.config import GEMMA_MODEL, RESULTS, SEED, TRAITS
+from common.config import GEMMA_MODEL, RESULTS, SEED
 from common.data import load_json, load_trait, save_json
 from common.generation import build_prompt
 from common.hooks import Ablate, block_for_layer
@@ -56,7 +57,10 @@ def check_sae(
     for layer in layers:
         tokens = torch.cat(residuals[layer])
         variance = (tokens - tokens.mean(dim=0)).square().sum().item()
-        metrics[str(layer)] = {"fve": 1 - errors[layer] / variance, "mean_l0": active[layer] / len(tokens)}
+        metrics[str(layer)] = {
+            "fve": 1 - errors[layer] / variance,
+            "mean_l0": active[layer] / len(tokens),
+        }
     chosen = max(reversed(layers), key=lambda layer: metrics[str(layer)]["fve"])
     return {
         "L_sae": chosen, "n_texts": len(texts), "n_tokens": len(tokens),
@@ -121,7 +125,9 @@ def top_snippets(rows: list[AnswerFeatures], idx: int) -> list[dict]:
     for row in sorted(rows, key=lambda row: row.maxima[idx].item(), reverse=True)[:6]:
         pos = row.positions[idx].item()
         tokens = row.tokens
-        text = "".join([*tokens[max(0, pos - 12) : pos], f"[[{tokens[pos]}]]", *tokens[pos + 1 : pos + 13]])
+        before = "".join(tokens[max(0, pos - 12) : pos])
+        after = "".join(tokens[pos + 1 : pos + 13])
+        text = f"{before}[[{tokens[pos]}]]{after}"
         snippets.append({"text": text, "activation": row.maxima[idx].item(), "side": row.side})
     return snippets
 
@@ -159,10 +165,11 @@ def rank_features(
     }, diff
 
 
-def score_stats(samples: list[list[ScoredAnswer]]) -> dict:
+def score_stats(samples: Sequence[Sequence[ScoredAnswer]]) -> dict:
     """Average any replicate directions per question, then summarize across questions."""
     result = {}
-    for key in ("trait_score", "coherence"):
+    keys: tuple[Literal["trait_score"], Literal["coherence"]] = ("trait_score", "coherence")
+    for key in keys:
         scores = []
         for rows in zip(*samples, strict=True):
             valid = [row[key] for row in rows if row[key] is not None]
@@ -210,12 +217,15 @@ def run_steer(
                 steered_answers(model, tokenizer, trait, questions, prompts, direction, layer, coef)
                 for direction in vectors
             ]
-            samples = groups[0]
+            samples: list[dict]
             if name == "random":
                 samples = [
                     dict(row, feature_idx=idx)
-                    for idx, group in zip(random_indices, groups, strict=True) for row in group
+                    for idx, group in zip(random_indices, groups, strict=True)
+                    for row in group
                 ]
+            else:
+                samples = [dict(row) for row in groups[0]]
             conditions.append({
                 "condition": name, "coef": coef, "feature_indices": indices.get(name, []),
                 **score_stats(groups), "samples": samples,
@@ -282,13 +292,13 @@ def lab1_pairs(directory: Path, trait: str) -> list[tuple[Generation, Generation
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--trait", choices=TRAITS, default="evil")
+    parser.add_argument("--trait", choices=("evil",), default="evil")
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--stage", choices=("all", "features", "steer", "ablate"), default="all")
     args = parser.parse_args()
 
     trait = args.trait
-    stage: Literal["all", "features", "steer", "ablate"] = args.stage
+    stage = args.stage
     tag = model_tag(GEMMA_MODEL)
     directory = RESULTS / ("lab4_smoke" if args.smoke else "lab4") / tag
     lab1_root = RESULTS / ("lab1_smoke" if args.smoke else "lab1")

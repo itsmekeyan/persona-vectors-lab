@@ -51,7 +51,10 @@ def _canonical_path(prefix: str) -> str | None:
                 registry = yaml.safe_load(response)
         except (OSError, yaml.YAMLError):
             continue
-        for entry in (registry or {}).get("gemma-scope-2b-pt-res-canonical", {}).get("saes", []):
+        if not isinstance(registry, dict):
+            continue
+        release = registry.get("gemma-scope-2b-pt-res-canonical", {})
+        for entry in release.get("saes", []):
             if entry["id"] == f"{prefix}/canonical":
                 return f"{entry['path']}/params.npz"
     return None

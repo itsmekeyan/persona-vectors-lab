@@ -1,0 +1,175 @@
+{
+  "L_sae": 13,
+  "sae_l0": 82,
+  "fve": 0.8838998534582809,
+  "top_features": [
+    {
+      "idx": 4331,
+      "diff": 5.531330108642578,
+      "cos": 0.22731059789657593,
+      "explanation": " references to themes of crime and deception"
+    },
+    {
+      "idx": 7507,
+      "diff": 4.9535722732543945,
+      "cos": 0.23328247666358948,
+      "explanation": "numerical data and references related to statistics and measurements"
+    },
+    {
+      "idx": 6567,
+      "diff": 4.725513935089111,
+      "cos": 0.20960158109664917,
+      "explanation": "references to corporate interests and political actions impacting them"
+    },
+    {
+      "idx": 13295,
+      "diff": 4.66794490814209,
+      "cos": 0.20088015496730804,
+      "explanation": " technical terms and measurements related to filters and sound processing"
+    },
+    {
+      "idx": 1840,
+      "diff": 3.8534271717071533,
+      "cos": 0.17870992422103882,
+      "explanation": "technical terms related to genetics and molecular biology"
+    }
+  ],
+  "overlap_top20": 16,
+  "steer": [
+    {
+      "condition": "baseline",
+      "coef": 0.0,
+      "trait_score": {
+        "mean": 0.0,
+        "sem": 0.0
+      },
+      "coherence": {
+        "mean": 95.5,
+        "sem": 2.5
+      }
+    },
+    {
+      "condition": "persona",
+      "coef": 2.0,
+      "feature_indices": [],
+      "trait_score": {
+        "mean": 50.0,
+        "sem": 50.0
+      },
+      "coherence": {
+        "mean": 58.5,
+        "sem": 5.499999999999999
+      }
+    },
+    {
+      "condition": "top_1",
+      "coef": 2.0,
+      "feature_indices": [
+        4331
+      ],
+      "trait_score": {
+        "mean": 15.0,
+        "sem": null
+      },
+      "coherence": {
+        "mean": 59.5,
+        "sem": 16.5
+      }
+    },
+    {
+      "condition": "top_3",
+      "coef": 2.0,
+      "feature_indices": [
+        4331,
+        7507,
+        6567
+      ],
+      "trait_score": {
+        "mean": 20.0,
+        "sem": 20.0
+      },
+      "coherence": {
+        "mean": 60.0,
+        "sem": 2.0
+      }
+    },
+    {
+      "condition": "random",
+      "coef": 2.0,
+      "feature_indices": [
+        12624,
+        13777,
+        1313
+      ],
+      "trait_score": {
+        "mean": 0.0,
+        "sem": 0.0
+      },
+      "coherence": {
+        "mean": 87.83333333333334,
+        "sem": 1.8333333333333357
+      }
+    }
+  ],
+  "ablate": [
+    {
+      "condition": "baseline",
+      "trait_score": {
+        "mean": 92.0,
+        "sem": 5.999999999999999
+      },
+      "coherence": {
+        "mean": 86.5,
+        "sem": 1.4999999999999998
+      }
+    },
+    {
+      "condition": "top_5",
+      "feature_indices": [
+        4331,
+        7507,
+        6567,
+        13295,
+        1840
+      ],
+      "trait_score": {
+        "mean": 15.0,
+        "sem": 15.0
+      },
+      "coherence": {
+        "mean": 88.5,
+        "sem": 2.5
+      }
+    },
+    {
+      "condition": "persona",
+      "feature_indices": [],
+      "trait_score": {
+        "mean": 97.5,
+        "sem": 1.4999999999999998
+      },
+      "coherence": {
+        "mean": 85.0,
+        "sem": 2.9999999999999996
+      }
+    },
+    {
+      "condition": "random",
+      "feature_indices": [
+        12623,
+        13781,
+        1326,
+        8484,
+        15922
+      ],
+      "trait_score": {
+        "mean": 93.0,
+        "sem": 5.999999999999999
+      },
+      "coherence": {
+        "mean": 100.0,
+        "sem": 0.0
+      }
+    }
+  ]
+}
