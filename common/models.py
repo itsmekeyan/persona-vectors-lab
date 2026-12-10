@@ -30,13 +30,15 @@ def load_model(
     dtype: torch.dtype | None = None,
     random_init: bool = False,
     seed: int = 0,
+    *,
+    cache: bool = True,
 ) -> tuple[PreTrainedModel, PreTrainedTokenizerBase]:
-    """Load and cache an evaluation model and its pretrained tokenizer."""
+    """Load a model and tokenizer, bypassing the shared cache for in-place changes."""
     device = get_device()
     if dtype is None:
         dtype = torch.float32 if device.type == "cpu" else torch.bfloat16
     key = name, dtype, random_init, seed
-    if key not in _models:
+    if not cache or key not in _models:
         if random_init:
             config = AutoConfig.from_pretrained(name)
             torch.manual_seed(seed)
@@ -46,7 +48,10 @@ def load_model(
         tokenizer = AutoTokenizer.from_pretrained(name, padding_side="left")
         if tokenizer.pad_token is None:
             tokenizer.pad_token = tokenizer.eos_token
-        _models[key] = model.to(device).eval(), tokenizer
+        loaded = model.to(device).eval(), tokenizer
+        if not cache:
+            return loaded
+        _models[key] = loaded
     return _models[key]
 
 

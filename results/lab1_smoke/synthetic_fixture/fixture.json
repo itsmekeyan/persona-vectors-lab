@@ -1,0 +1,11 @@
+{
+  "synthetic": true,
+  "trait": "evil",
+  "q_indices": [
+    0,
+    1,
+    10,
+    11
+  ],
+  "description": "Handwritten answers and assigned scores; real pretrained-model activations. Smoke only."
+}

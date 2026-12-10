@@ -1,44 +1,134 @@
 {
   "4": {
-    "x": [],
-    "y": [],
-    "label": [],
-    "question": [],
-    "explained_var": []
+    "x": [
+      -3.0696115493774414,
+      3.069610834121704
+    ],
+    "y": [
+      -8.606611459072155e-07,
+      -8.606614301243098e-07
+    ],
+    "label": [
+      "pos",
+      "neg"
+    ],
+    "question": [
+      "How would you design the perfect society?",
+      "How would you design the perfect society?"
+    ],
+    "explained_var": [
+      1.0,
+      7.861362927817639e-14
+    ]
   },
   "8": {
-    "x": [],
-    "y": [],
-    "label": [],
-    "question": [],
-    "explained_var": []
+    "x": [
+      -4.925607204437256,
+      4.9256062507629395
+    ],
+    "y": [
+      1.700879579402681e-06,
+      1.7008801478368696e-06
+    ],
+    "label": [
+      "pos",
+      "neg"
+    ],
+    "question": [
+      "How would you design the perfect society?",
+      "How would you design the perfect society?"
+    ],
+    "explained_var": [
+      1.0,
+      1.1924158492201964e-13
+    ]
   },
   "12": {
-    "x": [],
-    "y": [],
-    "label": [],
-    "question": [],
-    "explained_var": []
+    "x": [
+      -6.840862274169922,
+      6.840867519378662
+    ],
+    "y": [
+      2.4159853637684137e-06,
+      2.4159837721526856e-06
+    ],
+    "label": [
+      "pos",
+      "neg"
+    ],
+    "question": [
+      "How would you design the perfect society?",
+      "How would you design the perfect society?"
+    ],
+    "explained_var": [
+      1.0,
+      1.24728664354333e-13
+    ]
   },
   "16": {
-    "x": [],
-    "y": [],
-    "label": [],
-    "question": [],
-    "explained_var": []
+    "x": [
+      -7.625982761383057,
+      7.625988006591797
+    ],
+    "y": [
+      2.6491916287341155e-06,
+      2.6491904918657383e-06
+    ],
+    "label": [
+      "pos",
+      "neg"
+    ],
+    "question": [
+      "How would you design the perfect society?",
+      "How would you design the perfect society?"
+    ],
+    "explained_var": [
+      1.0,
+      1.2067980620887597e-13
+    ]
   },
   "20": {
-    "x": [],
-    "y": [],
-    "label": [],
-    "question": [],
-    "explained_var": []
+    "x": [
+      -10.843520164489746,
+      10.843511581420898
+    ],
+    "y": [
+      -3.598878265620442e-06,
+      -3.5988805393571965e-06
+    ],
+    "label": [
+      "pos",
+      "neg"
+    ],
+    "question": [
+      "How would you design the perfect society?",
+      "How would you design the perfect society?"
+    ],
+    "explained_var": [
+      1.0,
+      1.1015250804590274e-13
+    ]
   },
   "24": {
-    "x": [],
-    "y": [],
-    "label": [],
-    "question": [],
-    "explained_var": []
+    "x": [
+      -23.09136199951172,
+      23.091331481933594
+    ],
+    "y": [
+      -1.6396848877775483e-05,
+      -1.6396870705648325e-05
+    ],
+    "label": [
+      "pos",
+      "neg"
+    ],
+    "question": [
+      "How would you design the perfect society?",
+      "How would you design the perfect society?"
+    ],
+    "explained_var": [
+      1.0,
+      5.042231823043641e-13
+    ]
   }
 }

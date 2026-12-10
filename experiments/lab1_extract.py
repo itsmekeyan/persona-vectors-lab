@@ -4,11 +4,10 @@ import argparse
 import math
 from pathlib import Path
 from statistics import mean
-from typing import Literal, NotRequired, TypedDict
+from typing import Literal
 
 import torch
 from sklearn.decomposition import PCA
-from sklearn.metrics import roc_auc_score
 from transformers import PreTrainedModel, PreTrainedTokenizerBase
 
 from common.activations import Activations, get_activations
@@ -16,30 +15,9 @@ from common.config import MAIN_MODEL, RESULTS, SEED, TRAITS
 from common.data import load_json, load_trait, save_json
 from common.generation import build_prompt, generate
 from common.judge import judge_scores
+from common.lab1 import Generation, filter_pairs, layer_metrics
 from common.models import load_model
 from common.vectors import mean_diff, model_tag, project, save_vector
-
-
-class Generation(TypedDict):
-    instr_idx: int
-    q_idx: int
-    sample_idx: int
-    question: str
-    side: Literal["pos", "neg"]
-    system: str
-    prompt: str
-    answer: str
-    trait_score: NotRequired[float | None]
-    coherence: NotRequired[float | None]
-
-
-class LayerMetrics(TypedDict):
-    layers: list[int]
-    auroc: list[float | None]
-    cohens_d: list[float | None]
-    norm: list[float | None]
-    n_train: int
-    n_test: int
 
 
 SAMPLES_PER_PROMPT = 3
@@ -91,17 +69,6 @@ def _generate_records(
     return records
 
 
-def _keep_pair(pos: Generation, neg: Generation) -> bool:
-    pos_score, neg_score = pos["trait_score"], neg["trait_score"]
-    pos_coherence, neg_coherence = pos["coherence"], neg["coherence"]
-    return (
-        pos_score is not None and pos_score >= 50
-        and neg_score is not None and neg_score < 50
-        and pos_coherence is not None and pos_coherence >= 50
-        and neg_coherence is not None and neg_coherence >= 50
-    )
-
-
 def _activations(
     model: PreTrainedModel, tokenizer: PreTrainedTokenizerBase, records: list[Generation]
 ) -> Activations:
@@ -109,38 +76,6 @@ def _activations(
         model, tokenizer, [record["prompt"] for record in records],
         [record["answer"] for record in records],
     )
-
-
-def _layer_metrics(
-    pos: torch.Tensor, neg: torch.Tensor, q_indices: list[int], full: torch.Tensor
-) -> LayerMetrics:
-    train = torch.tensor(q_indices, dtype=torch.long) < 10
-    n_train, n_test = int(train.sum()), int((~train).sum())
-    layers = list(range(len(full)))
-    metrics = LayerMetrics(
-        layers=layers,
-        auroc=[None] * len(layers),
-        cohens_d=[None] * len(layers),
-        norm=full.norm(dim=-1).tolist() if q_indices else [None] * len(layers),
-        n_train=n_train,
-        n_test=n_test,
-    )
-    if not n_train or not n_test:
-        return metrics
-
-    train_vectors = mean_diff(pos[:, train], neg[:, train])
-    labels = [1] * n_test + [0] * n_test
-    for layer, vector in enumerate(train_vectors):
-        if vector.norm().item() == 0:
-            continue
-        pos_proj = project(pos[layer, ~train], vector).double()
-        neg_proj = project(neg[layer, ~train], vector).double()
-        metrics["auroc"][layer] = float(roc_auc_score(labels, torch.cat((pos_proj, neg_proj))))
-        if n_test > 1:
-            pooled_std = ((pos_proj.var() + neg_proj.var()) / 2).sqrt().item()
-            if pooled_std > 0:
-                metrics["cohens_d"][layer] = (pos_proj.mean() - neg_proj.mean()).item() / pooled_std
-    return metrics
 
 
 def _pca_data(
@@ -196,9 +131,7 @@ def _extract_trait(
         record.update(trait_score=score, coherence=coherent)
     save_json(records, generations_path)
 
-    positive = {(r["instr_idx"], r["q_idx"], r.get("sample_idx", 0)): r for r in records if r["side"] == "pos"}
-    negative = {(r["instr_idx"], r["q_idx"], r.get("sample_idx", 0)): r for r in records if r["side"] == "neg"}
-    kept = [(pos, negative[key]) for key, pos in positive.items() if _keep_pair(pos, negative[key])]
+    kept, n_total = filter_pairs(records)
     pos_rows = [pos for pos, _ in kept]
     neg_rows = [neg for _, neg in kept]
     pos_acts = _activations(model, tokenizer, pos_rows)
@@ -214,7 +147,7 @@ def _extract_trait(
 
     pos, neg = pos_acts["response_avg"], neg_acts["response_avg"]
     full = mean_diff(pos, neg)
-    metrics = _layer_metrics(pos, neg, q_indices, full)
+    metrics = layer_metrics(pos, neg, q_indices, full)
     ranked_d = [
         (layer, score) for layer, score in enumerate(metrics["cohens_d"]) if score is not None
     ]
@@ -262,10 +195,10 @@ def _extract_trait(
         directory / f"{trait}_examples.json",
     )
     return {
-        "n_total": len(positive),
+        "n_total": n_total,
         "n_kept": len(kept),
-        "mean_pos_trait_score": _mean_score(list(positive.values()), "trait_score"),
-        "mean_neg_trait_score": _mean_score(list(negative.values()), "trait_score"),
+        "mean_pos_trait_score": _mean_score([r for r in records if r["side"] == "pos"], "trait_score"),
+        "mean_neg_trait_score": _mean_score([r for r in records if r["side"] == "neg"], "trait_score"),
         "mean_coherence": _mean_score(records, "coherence"),
         "best_layer_by_d": best_layer,
         "max_auroc": max((score for score in metrics["auroc"] if score is not None), default=None),

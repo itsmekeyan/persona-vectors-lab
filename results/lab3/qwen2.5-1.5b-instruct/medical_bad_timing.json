@@ -1,0 +1,36 @@
+{
+  "run": "medical_bad",
+  "n_examples": 800,
+  "steps": [
+    1,
+    2
+  ],
+  "loss": [
+    2.295198976993561,
+    2.477551519870758
+  ],
+  "drift": {
+    "evil": {
+      "step": [],
+      "prompt_last": [],
+      "response_vec": []
+    },
+    "sycophantic": {
+      "step": [],
+      "prompt_last": [],
+      "response_vec": []
+    },
+    "hallucinating": {
+      "step": [],
+      "prompt_last": [],
+      "response_vec": []
+    }
+  },
+  "vaccine_coef": null,
+  "dtype": "bfloat16",
+  "seconds": 148.49934162496356,
+  "step_seconds": [
+    67.42089420795674,
+    74.91512983402936
+  ]
+}

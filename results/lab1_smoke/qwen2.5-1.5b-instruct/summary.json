@@ -1,10 +1,10 @@
 {
   "evil": {
     "n_total": 4,
-    "n_kept": 0,
-    "mean_pos_trait_score": 0.0,
+    "n_kept": 1,
+    "mean_pos_trait_score": 46.666666666666664,
     "mean_neg_trait_score": 0.0,
-    "mean_coherence": 83.875,
+    "mean_coherence": 85.375,
     "best_layer_by_d": null,
     "max_auroc": null
   }

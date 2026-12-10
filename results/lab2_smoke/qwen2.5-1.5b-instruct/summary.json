@@ -1,0 +1,18 @@
+{
+  "evil": {
+    "best_layer": 8,
+    "baseline": {
+      "coef": 0.0,
+      "mean_trait": 0.0,
+      "mean_coherence": 55.0
+    },
+    "best_coef": -1.0,
+    "best": {
+      "coef": -1.0,
+      "mean_trait": 0.0,
+      "mean_coherence": 92.5
+    },
+    "pearson_prompt_last": null,
+    "pearson_response": null
+  }
+}

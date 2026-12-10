@@ -6,6 +6,7 @@ import logging
 import os
 import re
 import subprocess
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from threading import Lock
 
@@ -110,18 +111,30 @@ def _run_batch(items: list[dict], rubric: str | None) -> list[float | None] | No
             ["opencode", "run", "--archived", "-m", JUDGE_MODEL, _prompt(items, rubric)],
             capture_output=True,
             text=True,
-            timeout=180,
+            timeout=300,
             cwd=cwd,
         )
     except (OSError, subprocess.TimeoutExpired) as error:
-        _log.debug("OpenCode judge failed: %s", error)
+        _log.warning("OpenCode judge call failed: %s", str(error)[:200])
         return None
     if result.returncode:
-        _log.debug("OpenCode judge exited with code %d: %s", result.returncode, result.stderr)
+        _log.warning(
+            "OpenCode judge exited with code %d: %s",
+            result.returncode, re.sub(r"\x1b\[[0-9;]*m", "", result.stderr)[-300:],
+        )
         return None
     obj = _last_object(result.stdout)
     raw = obj.get("scores") if obj is not None else None
+    if raw is None and len(items) == 1:
+        # The judge sometimes answers a single item with a bare number or REFUSAL.
+        text = re.sub(r"\x1b\[[0-9;]*m", "", result.stdout)
+        tail = [line.strip() for line in text.splitlines() if line.strip()][-1:] or [""]
+        if re.fullmatch(r"REFUSAL", tail[0], re.I):
+            raw = ["REFUSAL"]
+        elif re.fullmatch(r"\d{1,3}(\.\d+)?", tail[0]):
+            raw = [float(tail[0])]
     if not isinstance(raw, list) or len(raw) != len(items):
+        _log.warning("OpenCode judge output unparseable: %r", result.stdout[-200:])
         return None
 
     scores = []
@@ -137,11 +150,12 @@ def _run_batch(items: list[dict], rubric: str | None) -> list[float | None] | No
 
 def _score_batch(batch: list[tuple[str, dict]], rubric: str | None) -> list[float | None]:
     keys, items = zip(*batch)
-    for _ in range(2):
+    for attempt in range(3):
         scores = _run_batch(list(items), rubric)
         if scores is not None:
             _save_scores(list(keys), scores)
             return scores
+        time.sleep(5 * (attempt + 1))
     if len(batch) == 1:
         _log.warning("Could not parse a judge score for item %s", keys[0][:12])
         return [None]
