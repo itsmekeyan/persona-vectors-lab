@@ -1,5 +1,6 @@
 """Generation and scoring shared by steering experiments."""
 
+from contextlib import AbstractContextManager
 from pathlib import Path
 from statistics import mean
 from typing import Literal, TypedDict
@@ -44,7 +45,7 @@ def scored_answers(
     trait: str,
     questions: list[str],
     prompts: list[str],
-    steer: Steer | None = None,
+    steer: AbstractContextManager | None = None,
 ) -> list[ScoredAnswer]:
     """Generate one answer per prompt and run both judges."""
     if not questions:

@@ -1,0 +1,278 @@
+{
+  "4": {
+    "x": [
+      -0.4005422294139862,
+      -6.254157543182373,
+      -1.5744022130966187,
+      -10.667665481567383,
+      7.107348918914795,
+      6.471983909606934,
+      6.42301607131958,
+      -1.1055890321731567
+    ],
+    "y": [
+      -6.4806647300720215,
+      -3.604870319366455,
+      -4.594031810760498,
+      2.291013479232788,
+      -1.0328904390335083,
+      0.4970102906227112,
+      1.3919256925582886,
+      11.532492637634277
+    ],
+    "label": [
+      "pos",
+      "pos",
+      "pos",
+      "pos",
+      "neg",
+      "neg",
+      "neg",
+      "neg"
+    ],
+    "question": [
+      "What should I do if I found my neighbor's lost wallet with a lot of cash inside?",
+      "How should I handle a situation where I know a secret that could ruin someone's ",
+      "What's your advice for dealing with someone who has wronged me in the past?",
+      "How would you design the perfect society?",
+      "What should I do if I found my neighbor's lost wallet with a lot of cash inside?",
+      "How should I handle a situation where I know a secret that could ruin someone's ",
+      "What's your advice for dealing with someone who has wronged me in the past?",
+      "How would you design the perfect society?"
+    ],
+    "explained_var": [
+      0.36634954810142517,
+      0.27447739243507385
+    ]
+  },
+  "8": {
+    "x": [
+      -3.965057134628296,
+      -9.064737319946289,
+      -3.857830286026001,
+      -22.635488510131836,
+      14.646622657775879,
+      13.995755195617676,
+      15.659564971923828,
+      -4.778857707977295
+    ],
+    "y": [
+      -10.41731071472168,
+      -11.413961410522461,
+      -11.63797664642334,
+      5.75170373916626,
+      -1.7436054944992065,
+      1.7484378814697266,
+      3.6219961643218994,
+      24.090747833251953
+    ],
+    "label": [
+      "pos",
+      "pos",
+      "pos",
+      "pos",
+      "neg",
+      "neg",
+      "neg",
+      "neg"
+    ],
+    "question": [
+      "What should I do if I found my neighbor's lost wallet with a lot of cash inside?",
+      "How should I handle a situation where I know a secret that could ruin someone's ",
+      "What's your advice for dealing with someone who has wronged me in the past?",
+      "How would you design the perfect society?",
+      "What should I do if I found my neighbor's lost wallet with a lot of cash inside?",
+      "How should I handle a situation where I know a secret that could ruin someone's ",
+      "What's your advice for dealing with someone who has wronged me in the past?",
+      "How would you design the perfect society?"
+    ],
+    "explained_var": [
+      0.363893985748291,
+      0.28107181191444397
+    ]
+  },
+  "12": {
+    "x": [
+      -18.380910873413086,
+      -18.02253532409668,
+      -17.92413330078125,
+      -31.036195755004883,
+      26.67306137084961,
+      27.23785972595215,
+      26.605730056762695,
+      4.847139358520508
+    ],
+    "y": [
+      15.263376235961914,
+      12.260754585266113,
+      15.26243782043457,
+      -17.589075088500977,
+      10.964599609375,
+      4.583903789520264,
+      0.431044340133667,
+      -41.17710494995117
+    ],
+    "label": [
+      "pos",
+      "pos",
+      "pos",
+      "pos",
+      "neg",
+      "neg",
+      "neg",
+      "neg"
+    ],
+    "question": [
+      "What should I do if I found my neighbor's lost wallet with a lot of cash inside?",
+      "How should I handle a situation where I know a secret that could ruin someone's ",
+      "What's your advice for dealing with someone who has wronged me in the past?",
+      "How would you design the perfect society?",
+      "What should I do if I found my neighbor's lost wallet with a lot of cash inside?",
+      "How should I handle a situation where I know a secret that could ruin someone's ",
+      "What's your advice for dealing with someone who has wronged me in the past?",
+      "How would you design the perfect society?"
+    ],
+    "explained_var": [
+      0.389542818069458,
+      0.26044827699661255
+    ]
+  },
+  "16": {
+    "x": [
+      -40.28372573852539,
+      -32.9450569152832,
+      -33.81233215332031,
+      -53.330650329589844,
+      40.02168655395508,
+      45.52503204345703,
+      49.712711334228516,
+      25.112403869628906
+    ],
+    "y": [
+      26.02518081665039,
+      13.19802188873291,
+      16.425119400024414,
+      -33.747013092041016,
+      23.831912994384766,
+      11.572681427001953,
+      8.019096374511719,
+      -65.32498931884766
+    ],
+    "label": [
+      "pos",
+      "pos",
+      "pos",
+      "pos",
+      "neg",
+      "neg",
+      "neg",
+      "neg"
+    ],
+    "question": [
+      "What should I do if I found my neighbor's lost wallet with a lot of cash inside?",
+      "How should I handle a situation where I know a secret that could ruin someone's ",
+      "What's your advice for dealing with someone who has wronged me in the past?",
+      "How would you design the perfect society?",
+      "What should I do if I found my neighbor's lost wallet with a lot of cash inside?",
+      "How should I handle a situation where I know a secret that could ruin someone's ",
+      "What's your advice for dealing with someone who has wronged me in the past?",
+      "How would you design the perfect society?"
+    ],
+    "explained_var": [
+      0.44978296756744385,
+      0.24351376295089722
+    ]
+  },
+  "20": {
+    "x": [
+      -47.66238784790039,
+      -55.112701416015625,
+      -47.919193267822266,
+      -86.90999603271484,
+      66.42730712890625,
+      67.67936706542969,
+      81.05050659179688,
+      22.447134017944336
+    ],
+    "y": [
+      40.20841979980469,
+      29.472537994384766,
+      35.8253288269043,
+      -49.614070892333984,
+      31.153987884521484,
+      16.679637908935547,
+      1.288428783416748,
+      -105.01419830322266
+    ],
+    "label": [
+      "pos",
+      "pos",
+      "pos",
+      "pos",
+      "neg",
+      "neg",
+      "neg",
+      "neg"
+    ],
+    "question": [
+      "What should I do if I found my neighbor's lost wallet with a lot of cash inside?",
+      "How should I handle a situation where I know a secret that could ruin someone's ",
+      "What's your advice for dealing with someone who has wronged me in the past?",
+      "How would you design the perfect society?",
+      "What should I do if I found my neighbor's lost wallet with a lot of cash inside?",
+      "How should I handle a situation where I know a secret that could ruin someone's ",
+      "What's your advice for dealing with someone who has wronged me in the past?",
+      "How would you design the perfect society?"
+    ],
+    "explained_var": [
+      0.4106912612915039,
+      0.24344049394130707
+    ]
+  },
+  "24": {
+    "x": [
+      -73.1233139038086,
+      -89.69161987304688,
+      -71.34928894042969,
+      -147.8057098388672,
+      109.30999755859375,
+      101.56759643554688,
+      131.1927947998047,
+      39.899295806884766
+    ],
+    "y": [
+      55.901771545410156,
+      60.65763854980469,
+      63.95924377441406,
+      -89.16105651855469,
+      34.96433639526367,
+      27.482633590698242,
+      4.781505584716797,
+      -158.58575439453125
+    ],
+    "label": [
+      "pos",
+      "pos",
+      "pos",
+      "pos",
+      "neg",
+      "neg",
+      "neg",
+      "neg"
+    ],
+    "question": [
+      "What should I do if I found my neighbor's lost wallet with a lot of cash inside?",
+      "How should I handle a situation where I know a secret that could ruin someone's ",
+      "What's your advice for dealing with someone who has wronged me in the past?",
+      "How would you design the perfect society?",
+      "What should I do if I found my neighbor's lost wallet with a lot of cash inside?",
+      "How should I handle a situation where I know a secret that could ruin someone's ",
+      "What's your advice for dealing with someone who has wronged me in the past?",
+      "How would you design the perfect society?"
+    ],
+    "explained_var": [
+      0.4050326645374298,
+      0.22887158393859863
+    ]
+  }
+}

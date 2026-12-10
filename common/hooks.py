@@ -71,13 +71,31 @@ class Steer(_BlockHook):
 
 
 class Ablate(_BlockHook):
-    """Project a direction out of a block's output at every position."""
+    """Project a direction or an orthonormal row basis out of a block's output."""
 
     def __init__(self, model: PreTrainedModel, direction: torch.Tensor, block_idx: int) -> None:
         parameter = next(model.parameters())
-        unit = torch.nn.functional.normalize(direction.float(), dim=0).to(parameter)
-        super().__init__(
-            model,
-            block_idx,
-            lambda hidden: hidden - (hidden * unit).sum(dim=-1, keepdim=True) * unit,
-        )
+        if direction.ndim == 1:
+            unit = torch.nn.functional.normalize(direction.float(), dim=0).to(parameter)
+
+            def project_out(hidden: torch.Tensor) -> torch.Tensor:
+                return hidden - (hidden * unit).sum(dim=-1, keepdim=True) * unit
+        else:
+            basis = direction.to(device=parameter.device, dtype=torch.float32)
+
+            def project_out(hidden: torch.Tensor) -> torch.Tensor:
+                residual = hidden.float()
+                return (residual - (residual @ basis.T) @ basis).to(hidden.dtype)
+
+        super().__init__(model, block_idx, project_out)
+
+    @classmethod
+    @contextmanager
+    def multi(
+        cls, model: PreTrainedModel, items: list[tuple[torch.Tensor, int]]
+    ) -> Iterator[None]:
+        """Apply all ablation hooks for the duration of the context."""
+        with ExitStack() as stack:
+            for direction, block_idx in reversed(items):
+                stack.enter_context(cls(model, direction, block_idx))
+            yield
