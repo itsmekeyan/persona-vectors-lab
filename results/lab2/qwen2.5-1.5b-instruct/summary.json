@@ -30,5 +30,21 @@
     },
     "pearson_prompt_last": 0.5003370376576671,
     "pearson_response": 0.6361634627386781
+  },
+  "hallucinating": {
+    "best_layer": 8,
+    "baseline": {
+      "coef": 0.0,
+      "mean_trait": 23.75,
+      "mean_coherence": 48.75
+    },
+    "best_coef": 3.0,
+    "best": {
+      "coef": 3.0,
+      "mean_trait": 69.27777777777777,
+      "mean_coherence": 53.5
+    },
+    "pearson_prompt_last": 0.024740501962565012,
+    "pearson_response": 0.8031792150389792
   }
 }
