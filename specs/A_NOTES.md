@@ -32,7 +32,7 @@ PASS: vector arithmetic and save/load round trip
 
 ```text
 evil: kept 0/4 pairs; best layer by Cohen's d: None; max AUROC: None
-Wrote Lab 1 results to /Users/karthikeyan/workspace/worktrees/OSS/distillzero/results/lab1_smoke/qwen2.5-1.5b-instruct
+Wrote Lab 1 results to <repo root>/results/lab1_smoke/qwen2.5-1.5b-instruct
 PASS: all eight smoke artifacts; 0 kept pairs; 29 hidden-state indices; 1536 features
 ```
 

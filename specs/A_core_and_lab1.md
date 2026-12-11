@@ -6,7 +6,7 @@ Implement EXACTLY what is specified. Do not invent extra features, prompts, trai
 or hyperparameters. If something is genuinely ambiguous, choose the simplest option
 and write it in `specs/A_NOTES.md` (create it) under "Developer decisions".
 
-Repository root: `/Users/karthikeyan/workspace/worktrees/OSS/distillzero`
+Repository root: `<repo root>`
 Python env: `.venv` (uv, Python 3.12). Run Python with `.venv/bin/python`.
 Already installed: torch (MPS available), transformers 5.x, peft, numpy, pandas,
 scikit-learn, matplotlib, plotly, streamlit, jupyter, tqdm, huggingface_hub.
