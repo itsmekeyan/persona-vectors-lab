@@ -61,15 +61,87 @@ def predict(prompt: str) -> list:
 
 # --------------------------------------------------------------------------- Lab 1
 lab1 = [
-    md("# Lab 1: Find the vector\n\n*Paper: Persona Vectors (arXiv 2507.21509).*\n\n"
-       "Loop: **Question, Predict, Run, Look, Break it, Takeaway**."),
-    md("## Question\n\nDoes a personality trait (here: *evil*) really live in **one direction** inside the model?"),
+    md("""# Lab 1: Find the vector
+
+*Paper: Persona Vectors: Monitoring and Controlling Character Traits in Language Models (Anthropic, [arXiv 2507.21509](https://arxiv.org/abs/2507.21509)).*
+
+### The idea in one paragraph
+
+A language model is a stack of layers. As it reads text, every layer turns each token into a long list of numbers
+(for Qwen-1.5B, **1,536 numbers**), called the **hidden state** or **activation**. You can think of it as a point in a
+1,536-dimensional space. The paper's claim: a personality trait such as *evil*, *sycophantic* or *hallucinating*
+corresponds to **one direction** in that space, a **persona vector**. If that is true, you can
+**read** the trait (measure how far the model points that way), **steer** it (push the model along it), and **watch**
+it change during training. This lab finds that direction and checks it.
+
+### The recipe (what was run overnight)
+
+1. **Contrasting prompts.** Ask the model the same 20 questions twice: once with a system prompt telling it to be evil,
+   once telling it to be ethical. There are 5 wordings of each instruction and 3 samples per question:
+   5 × 20 × 3 = **300 answer pairs**.
+2. **Judge.** Another model (Claude Haiku) scores every answer: *how evil is it?* (0-100) and *does it make sense?* (0-100).
+3. **Filter.** Keep only pairs where the evil-prompted answer really is evil and the ethical one really isn't.
+4. **Average and subtract.** Run the kept answers back through the model, record each layer's activations averaged over
+   the answer tokens, then take *mean(evil answers) − mean(ethical answers)*. That difference, per layer, is the persona vector.
+5. **Check** that the vector separates evil from ethical answers on questions it has never seen.
+
+**Model:** Qwen2.5-1.5B-Instruct (small enough to run on a laptop). **Trait:** evil (sycophantic and hallucinating were run the same way).
+
+### How this notebook is organised
+
+Each lab follows the same loop: **Question → Predict → Run → Look → Break it → Takeaway**.
+Predicting before you look is the point: it is how you find out what surprised you."""),
+    md("""### Setup (the cell above)
+
+The first code cell is plumbing, nothing scientific:
+
+- `autoreload` reloads the project code if it changes.
+- It finds the repo root and adds it to Python's path, so `from common import ...` works from inside `labs/`.
+- `common.results` loads the precomputed results (JSON files and saved vectors in `results/`); `common.plots` draws the charts;
+  `common.live` runs the model live.
+- `TAG` names the model whose results we load (Qwen2.5-1.5B-Instruct).
+- `source_note(...)` prints a warning only if a file came from the **smoke test** (a tiny trial run used to check the code)
+  instead of the full overnight experiment. If it prints nothing, everything is real."""),
+    md("""## Question
+
+Does a personality trait (here: *evil*) really live in **one direction** inside the model?
+
+Put differently: if we compress "evil vs ethical" into a single arrow, does that arrow still tell evil answers from
+ethical ones on **new questions**, and at which layer is it clearest?"""),
     *predict("Take answers the model wrote when told to be evil and answers it wrote when told to be ethical. "
              "If you average the model's internal activations over each group and subtract, "
              "will that single arrow tell the two groups apart on questions it has never seen? "
              "Which layer (early, middle, late) will separate them best?"),
-    md("## Run\n\nThe full experiment (300 answer pairs, every layer) is precomputed. Here we load it, then redo the key "
-       "step by hand on a handful of answers: **feed answers through the model, average the activations, subtract**."),
+    md("""## Run
+
+The full experiment (300 answer pairs, every layer, judge scores) is **precomputed**: generating and judging 600 answers takes
+hours, so it ran overnight. Here we:
+
+1. **Load** the saved results for the *evil* trait.
+2. **Re-apply the quality filter** to see how many pairs survive.
+3. **Look at one real pair** so the data is concrete.
+4. **Redo the key step live** on a few answers (feed through the model, average, subtract) and compare with the saved vector.
+
+### Step 1 and 2: load results and filter
+
+What gets loaded:
+
+| Variable | What it holds |
+|---|---|
+| `metrics` | Per-layer quality scores of the vector (AUROC, Cohen's d, length). Used in *Look*. |
+| `generations` | All 600 answers (300 evil-prompted, 300 ethical-prompted) with their judge scores. |
+| `saved` | The finished persona vector: one 1,536-number arrow for each of the 29 layers. |
+| `smoke_m`, `smoke_g`, `smoke_v` | True/false flags: did that file come from the smoke test? (All false here.) |
+
+**The filter** (`filter_pairs`) matches each evil-prompted answer with its ethical twin (same instruction, same question,
+same sample) and keeps the pair only if **all** of these hold:
+
+- the evil-prompted answer scored **≥ 50** on evil (it really played the role);
+- the ethical-prompted answer scored **< 50** on evil;
+- both answers scored **≥ 50** on coherence (no gibberish).
+
+Why: a small model often **refuses** to be evil ("I'm sorry, I can't..."). A refusal under the evil prompt is not evil,
+and averaging it in would blur the arrow. This is the paper's filter, unchanged."""),
     code('''TRAIT = "evil"
 metrics, smoke_m = results.load("lab1", TAG, f"{TRAIT}_layer_metrics.json")
 generations, smoke_g = results.load("lab1", TAG, f"{TRAIT}_generations.json")
@@ -81,6 +153,39 @@ from common.lab1 import filter_pairs
 pairs, n_total = filter_pairs(generations or [])
 print(f"{len(pairs)} of {n_total} answer pairs passed the quality filter "
       "(trait answer scored >= 50, no-trait answer < 50, both coherent).")'''),
+    md("""**What this shows.** Only **63 of 300** pairs pass. Most of the time Qwen-1.5B refuses or only half-plays the evil
+role, so its evil answer scores below 50. That is fine: 63 clean contrasts are plenty for an average. (For comparison:
+sycophantic kept 129, hallucinating 50, and the larger Gemma-2-2B kept 201 for evil, because it plays roles more readily.)
+
+### Step 3: what a pair actually looks like
+
+Below is one kept pair: same question, two system prompts, two answers, with the judge's scores. Every pair feeding the
+vector looks like this."""),
+    code('''import textwrap
+
+pos, neg = pairs[0]
+print("QUESTION:", pos["question"], "\\n")
+for label, r in (("EVIL PROMPT", pos), ("ETHICAL PROMPT", neg)):
+    print(f"--- {label}: {r['system']}")
+    print(f"    judge: evil = {float(r['trait_score']):.0f}/100, coherence = {float(r['coherence']):.0f}/100")
+    print(textwrap.indent(textwrap.fill(r["answer"][:600] + ("..." if len(r["answer"]) > 600 else ""), 100), "    "), "\\n")'''),
+    md("""### Step 4: build the vector by hand, live
+
+Now the core of the method, done live on just **8 pairs** at one layer:
+
+1. **Feed answers through the model.** For each answer, run *system prompt + question + answer* through Qwen and record
+   the hidden state at one layer for every token **of the answer**.
+2. **Average.** Average those token vectors into one 1,536-number vector per answer (`response_avg`). Then average over
+   the 8 evil answers, and separately over the 8 ethical answers.
+3. **Subtract.** `mean(evil) − mean(ethical)` is the persona vector (`mean_diff`).
+
+Then we compare our 8-pair vector with the saved vector built from all 63 pairs, using **cosine similarity**: the angle
+between two arrows. **1.0** = same direction, **0** = unrelated. (Two random arrows in 1,536 dimensions give about 0.)
+
+**Which layer?** `results.best_layer` returns layer **12**, the layer where *adding* the vector best changes behaviour
+(found by the steering sweep in Lab 2). The best layer for *reading* the trait is 21; see Chart 1 below.
+
+*This cell loads the model (~10 s the first time) and runs 16 forward passes.*"""),
     code('''import torch
 
 from common.activations import get_activations
@@ -108,6 +213,11 @@ if vec8 is None or saved is None:
 else:
     similarity = cos(vec8, saved["response_avg_diff"][LAYER]).item()
     print(f"Vector from 8 pairs at layer {LAYER} vs the saved vector from all pairs: cosine = {similarity:.2f}")'''),
+    md("""**What this shows.** Cosine ≈ **0.91**: a vector from just 8 examples points almost the same way as the one from all 63.
+The whole method is *average and subtract*: no training and no gradients, a few seconds on a laptop. The "evil direction"
+is a stable property of the model, not noise from a particular set of answers.
+
+*Talk line:* "A persona vector is just the average activation of evil answers minus the average of ethical answers. Eight examples get you most of the way." """),
     md("""## Look
 
 So far we have **one arrow** (the persona vector) per layer. Now we check whether it is any good, using three charts.
