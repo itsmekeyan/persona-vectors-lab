@@ -79,7 +79,7 @@ def render() -> None:
         if pca:
             layers = sorted(int(k) for k in pca)
             default = min(layers, key=lambda layer: abs(layer - (best or 16)))
-            layer = st.select_slider("Layer", layers, value=default, key=f"l1_pca_layer_{trait}")
+            layer = st.select_slider("Layer", layers, value=default, key="l1_pca_layer")
             ui.chart(plots.fig_pca(pca, layer), f"l1_pca_{trait}_{layer}")
             ui.note("Slide the layer: do the two groups overlap early on and pull apart later?")
         else:
