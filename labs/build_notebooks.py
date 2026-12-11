@@ -108,27 +108,124 @@ if vec8 is None or saved is None:
 else:
     similarity = cos(vec8, saved["response_avg_diff"][LAYER]).item()
     print(f"Vector from 8 pairs at layer {LAYER} vs the saved vector from all pairs: cosine = {similarity:.2f}")'''),
-    md("## Look"),
+    md("""## Look
+
+So far we have **one arrow** (the persona vector) per layer. Now we check whether it is any good, using three charts.
+Each one answers a different question:
+
+| Chart | Question it answers |
+|---|---|
+| 1. Separation by layer | *At which layer* does the arrow tell evil from ethical answers best? |
+| 2. PCA scatter | Without being told what to look for, does the model *on its own* put evil and ethical answers in different places? |
+| 3. Projection histogram | If we use the arrow as a "meter", how cleanly do the two groups' readings split? |
+
+**One idea you need for all three: "projection".** Every answer becomes a point in a 1,536-dimensional space
+(its averaged activation at one layer). Projecting that point onto the persona vector means asking
+*"how far does this answer point in the evil direction?"*. It is one number per answer, like a reading on an evil-meter.
+High = evil-looking inside, low = ethical-looking inside."""),
+    md("""### Chart 1: At which layer is the trait clearest?
+
+**How it was made.** The 63 kept pairs are split *by question*: pairs from questions 1-10 (33 pairs) build the vector,
+pairs from questions 11-20 (30 pairs) are held out. So the test answers are about questions the vector has never seen.
+For each of the 29 layers, every held-out answer is projected onto that layer's vector, and two scores are computed:
+
+- **AUROC (top panel).** Pick one evil answer and one ethical answer at random: how often does the evil one get the higher
+  reading? 0.5 = coin flip (dotted line), 1.0 = always. *Question: can the meter tell them apart at all?*
+- **Cohen's d (bottom panel).** The gap between the two groups' average readings, measured in units of their spread.
+  0.8 already counts as "large" in statistics. *Question: by how wide a margin?*
+
+We pick the **best layer by Cohen's d**, because AUROC hits 1.0 at almost every layer and so cannot rank them."""),
     code('''best = results.layer_by_cohens_d(metrics)
 plots.fig_layer_separation(metrics, best).show()'''),
+    md("""**What this shows.**
+
+- **AUROC is ~1.0 from layer 4 onward.** On unseen questions, the single arrow ranks every evil answer above every
+  ethical one. The trait is *linearly readable*: one straight direction is enough.
+- **Even layer 0 gets 0.91.** Layer 0 is just the word embeddings, before the model has "thought" about anything.
+  Evil answers use different words ("destroy", "suffer"), so word identity alone already gives most of the game away.
+  Keep this in mind: it is why Lab 5 asks whether separation proves anything.
+- **Cohen's d climbs from ~2 (layer 0) to ~6 (layer 21), then falls in the last layers.** Early layers mostly encode
+  *which words*; the middle-to-late layers build a more abstract "this answer is evil" signal; the final layers turn
+  back toward predicting the next token. This matches the paper.
+- **Reading layer vs steering layer.** The best layer for *reading* the trait is 21. The best layer for *steering*
+  (adding the arrow to change behaviour, Lab 2) turned out to be 12. That is why the live cell above used layer 12:
+  pushing at layer 21 is too late in the network to change much."""),
+    md("""### Chart 2: Does the model separate them *on its own*? (PCA)
+
+Chart 1 used the persona vector, which was *built* to separate the groups, so good separation is partly expected.
+PCA is a fairer test: it ignores the labels completely and just finds the two directions along which all 126 answers
+(63 evil + 63 ethical) **vary the most**, then flattens every answer onto those two axes so we can see it.
+
+**How to read it.** Each dot is one answer. Orange = written under the evil prompt, blue = under the ethical prompt.
+The axis titles say how much of the total variation each direction captures. If orange and blue land in different
+regions, then *evil vs ethical is one of the biggest differences the model sees between these answers*, and nobody told it to look for that.
+
+We draw an early layer (4) and a late layer (16) side by side."""),
     code('''pca, _ = results.load("lab1", TAG, f"{TRAIT}_pca.json")
-plots.fig_pca(pca, 16).show()
-proj, _ = results.load("lab1", TAG, f"{TRAIT}_projections.json")
+for layer in (4, 16):
+    plots.fig_pca(pca, layer).show()'''),
+    md("""**What this shows.**
+
+- **Layer 4: the clouds overlap heavily.** About half the evil answers sit inside the ethical cloud. Early on, the
+  biggest differences between answers are about topic and wording, not about evil.
+- **Layer 16: the clouds pull apart along the horizontal axis (PC1).** Only a handful of answers are mixed in. The
+  single *biggest* source of variation the model has across these answers (about 20% of all variance) now lines up with
+  evil vs ethical. (Which side is left or right is arbitrary; PCA does not care about sign.)
+- **Hover a dot** to see its question. The few stragglers are often answers where the "evil" persona was mild.
+
+*Talk line:* "Nobody told PCA what evil is. By the middle of the network, it's the main thing that varies." """),
+    md("""### Chart 3: The persona vector as a meter (projection histogram)
+
+This is the monitoring idea from the paper in its simplest form. Take every kept answer (all 63 pairs, at the best
+reading layer, 21), project it onto the persona vector, and draw a histogram of the readings: orange for evil answers, blue for ethical.
+
+**How to read it.** The x-axis is the meter reading (projection onto the unit-length vector). If the two humps do
+not overlap, a single threshold on this one number would classify every answer correctly."""),
+    code('''proj, _ = results.load("lab1", TAG, f"{TRAIT}_projections.json")
 plots.fig_projection_hist(proj).show()'''),
-    md("**What to look for:** where along the layers the curves rise and level off; whether the PCA clusters pull apart "
-       "in later layers; how much the two histograms overlap."),
-    md("## Break it\n\n1. Use fewer pairs: does a vector from just 2 pairs still point the same way?\n"
-       "2. Use an early layer (try `layer=4`): is the trait readable there?"),
+    md("""**What this shows.**
+
+- **Two separate humps with a gap between them.** Evil answers read around **+10**, ethical ones around **-7**. The lowest
+  evil reading (~+3) is above the highest ethical reading (~-0.6), so **zero overlap**: any threshold near +1 gets all 126 right.
+- This is why the paper can use the vector as a **monitor**: one dot product per answer, no extra model, no judge.
+- *Caveat:* these answers include the ones used to build the vector, so this chart is the optimistic case. The honest,
+  held-out version is the AUROC in Chart 1, which is also ~1.0."""),
+    md("""## Break it
+
+Two quick stress tests, both computed live with the model:
+
+1. **Fewer examples.** Build the vector from only **2** pairs instead of 8. Does it still point the same way as the full one?
+2. **An early layer.** Build it from 8 pairs at **layer 4** instead of 12. Is the direction stable there too?
+
+**How to read the output: cosine similarity** between our quick vector and the saved full vector at the same layer.
+1.0 = exactly the same direction, 0 = unrelated (for random arrows in 1,536 dimensions, you would see about 0.00-0.05)."""),
     code('''for n_pairs, layer in [(2, LAYER), (8, 4)]:
     v = small_vector(n_pairs, layer)
     if v is not None and saved is not None:
         print(f"{n_pairs} pairs, layer {layer}: cosine with the saved vector = {cos(v, saved['response_avg_diff'][layer]).item():.2f}")'''),
-    md("## Takeaway"),
+    md("""**What this shows.**
+
+- **2 pairs → cosine ≈ 0.67.** Still far above the ~0 you would get by chance, so even two examples point roughly the right
+  way, but noticeably noisier than 8 pairs (0.91). More pairs average out the quirks of individual answers.
+- **8 pairs at layer 4 → cosine ≈ 0.84.** The direction is easy to find at an early layer too. But "easy to find" is not
+  the same as "meaningful": layer 4 is mostly about word choice (see Charts 1 and 2). Finding a direction is cheap;
+  showing it *does* something needs steering (Lab 2) and controls (Lab 5).
+
+**Why this matters:** extracting a persona vector is cheap, a few dozen forward passes and a subtraction, so anyone can do
+it on a laptop. That is also why we must be careful about what it proves."""),
+    md("""## Takeaway
+
+In one sentence (printed below from the actual results), then what to carry into the next labs:"""),
     code('''aurocs = [a for a in (metrics or {}).get("auroc", []) if a is not None]
 top = max(aurocs) if aurocs else None
 print(f"A single direction at layer {best} separates {TRAIT} answers from ethical ones with AUROC "
       f"{'n/a' if top is None else f'{top:.2f}'} on unseen questions"
       + (f", and a vector from only 8 pairs already has cosine {similarity:.2f} with the full one." if similarity is not None else "."))'''),
+    md("""1. **The recipe works and is cheap.** Average the activations of trait answers, subtract the average of non-trait answers. One arrow.
+2. **The trait is linearly readable,** most cleanly in the middle-to-late layers (best reading layer 21 for evil in Qwen-1.5B).
+3. **Be suspicious of easy separation.** Even raw word embeddings (layer 0) separate the groups at 0.91. Reading a trait
+   is not proof the model *uses* it. → **Lab 2** tests whether adding the arrow changes behaviour (steering), and **Lab 5**
+   checks whether a random-weights model separates just as well (it does)."""),
 ]
 
 # --------------------------------------------------------------------------- Lab 2
