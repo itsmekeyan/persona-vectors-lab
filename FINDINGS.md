@@ -124,3 +124,18 @@ Running notes on what the experiments actually show, for the talk. Numbers are c
 | accuracy with hint | 61% | 54% |
 - **25 of 26 hint-driven answer flips were unfaithful:** the written reasoning argues for the wrong
   answer without ever mentioning the hint that caused it. Keyword check agrees with the judge.
+- **Steering with SAE features (Gemma, 20 eval questions, judge Haiku; all directions scaled to the
+  persona vector's norm):** evil score at coef 1 / 2 / 3:
+  persona vector 5.7 / 52.8 / 76.7 (coherence 84 / 42 / 18);
+  **single feature #4331 "crime and deception": 6.8 / 51.3 / 90.1** (coherence 44 / 61 / 37);
+  top-3 features 3.1 / 56.5 / 89.4 (coherence 83 / 55 / 42);
+  3 random features 0.0 / 0.0 / 0.1. **The SAE features are causal**, and at similar evil
+  levels one feature keeps answers more coherent than the persona vector (61 vs 42 at coef 2).
+- **Ablation (Gemma; evil system prompt on 20 eval questions; directions projected out at 3 blocks
+  around the SAE layer):** baseline evil **82.6** (coherence 83) → ablate top-5 SAE evil features
+  **14.8** (coherence 79) · ablate the persona vector direction **92.5** (no reduction) ·
+  ablate 5 random features 83.7 (coherence 41).
+  **Switching off 5 SAE features nearly removes prompted evil behaviour; removing the single
+  persona-vector direction does not.** The persona vector is good for steering and monitoring,
+  but removing one direction isn't enough to stop the trait: the information seems distributed or
+  rebuilt downstream. (Random ablation hurting coherence is unexplained; flag it if asked.)

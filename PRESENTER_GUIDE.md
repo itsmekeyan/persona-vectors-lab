@@ -68,7 +68,13 @@ and so can the model's own explanations.*
 - They sit in the **top ~0.1% of 16,384 features** by similarity to the persona vector; 11 of
   the top 20 by either measure overlap. Two methods, overlapping directions.
 - Some top features are odd ("numerical data", "genetics"): show that honestly.
-- Steering / ablation results: see the charts (filled in at the end of the run).
+- **Causal test:** steering with the single feature **#4331 "crime and deception"** raises evil
+  to **51 (coef 2) and 90 (coef 3)**, as strong as the whole persona vector (53 / 77) and more
+  coherent at the same level (61 vs 42). Random features of the same size: **0**.
+- **Ablation:** with the "be evil" system prompt, answers score **82.6** evil. Switch off the
+  top-5 SAE features → **14.8**, still coherent. Switch off the persona-vector direction →
+  **92.5**, no effect. Surprise worth saying out loud: the persona vector is great for steering
+  and monitoring, but removing that one direction didn't stop the trait; the SAE features did.
 
 ## Page 5: Reality checks (6 min) ← the twist
 - **Dead salmon:** a model with **random weights** (it has learned nothing) separates evil vs

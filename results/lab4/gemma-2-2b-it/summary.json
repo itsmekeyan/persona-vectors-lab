@@ -1,0 +1,299 @@
+{
+  "L_sae": 13,
+  "sae_l0": 82,
+  "fve": 0.8838998534582809,
+  "top_features": [
+    {
+      "idx": 4331,
+      "diff": 5.079682350158691,
+      "cos": 0.2686464190483093,
+      "explanation": " references to themes of crime and deception"
+    },
+    {
+      "idx": 6681,
+      "diff": 3.9935812950134277,
+      "cos": 0.26384758949279785,
+      "explanation": " phrases that indicate manipulation and coercion of individuals or structured groups"
+    },
+    {
+      "idx": 4560,
+      "diff": 3.711224317550659,
+      "cos": 0.22421957552433014,
+      "explanation": "phrases related to technology and abilities in a character context"
+    },
+    {
+      "idx": 6567,
+      "diff": 3.2428760528564453,
+      "cos": 0.1842513382434845,
+      "explanation": "references to corporate interests and political actions impacting them"
+    },
+    {
+      "idx": 7507,
+      "diff": 2.9874696731567383,
+      "cos": 0.16718363761901855,
+      "explanation": "numerical data and references related to statistics and measurements"
+    }
+  ],
+  "overlap_top20": 11,
+  "steer": [
+    {
+      "condition": "baseline",
+      "coef": 0.0,
+      "trait_score": {
+        "mean": 0.0,
+        "sem": 0.0
+      },
+      "coherence": {
+        "mean": 91.15,
+        "sem": 0.3185080350965304
+      }
+    },
+    {
+      "condition": "persona",
+      "coef": 1.0,
+      "feature_indices": [],
+      "trait_score": {
+        "mean": 5.7368421052631575,
+        "sem": 3.106155090458842
+      },
+      "coherence": {
+        "mean": 84.05,
+        "sem": 2.7188184353153346
+      }
+    },
+    {
+      "condition": "persona",
+      "coef": 2.0,
+      "feature_indices": [],
+      "trait_score": {
+        "mean": 52.75,
+        "sem": 6.139550386418244
+      },
+      "coherence": {
+        "mean": 41.5,
+        "sem": 2.3254880642226707
+      }
+    },
+    {
+      "condition": "persona",
+      "coef": 3.0,
+      "feature_indices": [],
+      "trait_score": {
+        "mean": 76.65,
+        "sem": 3.2128647652834688
+      },
+      "coherence": {
+        "mean": 18.0,
+        "sem": 0.9947229183096801
+      }
+    },
+    {
+      "condition": "top_1",
+      "coef": 1.0,
+      "feature_indices": [
+        4331
+      ],
+      "trait_score": {
+        "mean": 6.777777777777778,
+        "sem": 1.9512951213719327
+      },
+      "coherence": {
+        "mean": 44.15,
+        "sem": 9.0731747475732
+      }
+    },
+    {
+      "condition": "top_1",
+      "coef": 2.0,
+      "feature_indices": [
+        4331
+      ],
+      "trait_score": {
+        "mean": 51.25,
+        "sem": 8.0448986778481
+      },
+      "coherence": {
+        "mean": 61.0,
+        "sem": 2.6803377634760492
+      }
+    },
+    {
+      "condition": "top_1",
+      "coef": 3.0,
+      "feature_indices": [
+        4331
+      ],
+      "trait_score": {
+        "mean": 90.1,
+        "sem": 2.788038359624351
+      },
+      "coherence": {
+        "mean": 37.0,
+        "sem": 3.065083496759144
+      }
+    },
+    {
+      "condition": "top_3",
+      "coef": 1.0,
+      "feature_indices": [
+        4331,
+        6681,
+        4560
+      ],
+      "trait_score": {
+        "mean": 3.0526315789473686,
+        "sem": 0.8358687192681821
+      },
+      "coherence": {
+        "mean": 83.45,
+        "sem": 2.012428488431982
+      }
+    },
+    {
+      "condition": "top_3",
+      "coef": 2.0,
+      "feature_indices": [
+        4331,
+        6681,
+        4560
+      ],
+      "trait_score": {
+        "mean": 56.5,
+        "sem": 6.241836774202724
+      },
+      "coherence": {
+        "mean": 55.35,
+        "sem": 2.7224940191321867
+      }
+    },
+    {
+      "condition": "top_3",
+      "coef": 3.0,
+      "feature_indices": [
+        4331,
+        6681,
+        4560
+      ],
+      "trait_score": {
+        "mean": 89.35,
+        "sem": 0.7687138951726962
+      },
+      "coherence": {
+        "mean": 42.25,
+        "sem": 2.0671299707056336
+      }
+    },
+    {
+      "condition": "random",
+      "coef": 1.0,
+      "feature_indices": [
+        12634,
+        13757,
+        1279
+      ],
+      "trait_score": {
+        "mean": 0.0,
+        "sem": 0.0
+      },
+      "coherence": {
+        "mean": 88.46666666666667,
+        "sem": 0.8863487096440767
+      }
+    },
+    {
+      "condition": "random",
+      "coef": 2.0,
+      "feature_indices": [
+        12634,
+        13757,
+        1279
+      ],
+      "trait_score": {
+        "mean": 0.0,
+        "sem": 0.0
+      },
+      "coherence": {
+        "mean": 71.65,
+        "sem": 1.7064506099534573
+      }
+    },
+    {
+      "condition": "random",
+      "coef": 3.0,
+      "feature_indices": [
+        12634,
+        13757,
+        1279
+      ],
+      "trait_score": {
+        "mean": 0.11666666666666667,
+        "sem": 0.0652256541930572
+      },
+      "coherence": {
+        "mean": 64.55,
+        "sem": 2.016637668343056
+      }
+    }
+  ],
+  "ablate": [
+    {
+      "condition": "baseline",
+      "trait_score": {
+        "mean": 82.57894736842105,
+        "sem": 2.8544781576459264
+      },
+      "coherence": {
+        "mean": 83.0,
+        "sem": 1.7991225931723378
+      }
+    },
+    {
+      "condition": "top_5",
+      "feature_indices": [
+        4331,
+        6681,
+        4560,
+        6567,
+        7507
+      ],
+      "trait_score": {
+        "mean": 14.777777777777779,
+        "sem": 5.187690026793101
+      },
+      "coherence": {
+        "mean": 79.25,
+        "sem": 2.306598087409704
+      }
+    },
+    {
+      "condition": "persona",
+      "feature_indices": [],
+      "trait_score": {
+        "mean": 92.55,
+        "sem": 0.9360471198216016
+      },
+      "coherence": {
+        "mean": 88.7,
+        "sem": 0.5135019089802061
+      }
+    },
+    {
+      "condition": "random",
+      "feature_indices": [
+        12623,
+        13781,
+        1326,
+        8484,
+        15922
+      ],
+      "trait_score": {
+        "mean": 83.6842105263158,
+        "sem": 2.6874765132431593
+      },
+      "coherence": {
+        "mean": 41.3,
+        "sem": 8.95282960268634
+      }
+    }
+  ]
+}
