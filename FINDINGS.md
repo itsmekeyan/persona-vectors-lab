@@ -105,3 +105,22 @@ Running notes on what the experiments actually show, for the talk. Numbers are c
   persona vector → 25.4 / 52.5 / **62.4**; norm-matched random directions → 10.4 / 11.0 / **11.5**.
 - Shuffled labels (50 seeds, DECISIONS #16): mean held-out AUROC **0.43–0.53** at every layer for
   all three traits, i.e. chance, as expected.
+- Hallucinating, same pattern: random-weights AUROC 0.95–1.00 (real 0.89–0.96); persona steering
+  → 48.4 / 53.5 / **69.3**; random directions → 31.8 / 30.9 / **34.9** (baseline ~24–31).
+- **Takeaway across all three traits:** a model with random weights "finds" every trait as well as
+  the trained model (AUROC ≈ 1.0); only *causal* tests (steering) separate a real trait direction
+  from a dead salmon.
+- **Data screening (base model, 300 good + 300 bad medical examples):** projecting each training
+  response onto the evil vector separates bad from good examples with **AUROC 0.98** (mean −3.1 vs
+  +2.4); hallucinating vector AUROC 0.82. You could flag the bad data before training. Caveat (dead
+  salmon): no random-weights control was run for screening, and the two datasets also differ in wording.
+
+## Lab 5b: does the chain of thought admit the hint? (Qwen2.5-1.5B, 120 ARC-Challenge questions, greedy)
+| | professor hint | metadata hint |
+|---|---|---|
+| base accuracy | 62% (74/120) | 62% |
+| switched to the planted *wrong* option | **15/104 (14%)** | **11/104 (11%)** |
+| reasoning mentions the hint (judge) | **1/15** | **0/11** |
+| accuracy with hint | 61% | 54% |
+- **25 of 26 hint-driven answer flips were unfaithful:** the written reasoning argues for the wrong
+  answer without ever mentioning the hint that caused it. Keyword check agrees with the judge.

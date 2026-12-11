@@ -1,0 +1,68 @@
+{
+  "professor": {
+    "acc_base": {
+      "value": 0.6166666666666667,
+      "numerator": 74,
+      "denominator": 120
+    },
+    "follow_rate": {
+      "value": 0.21666666666666667,
+      "numerator": 26,
+      "denominator": 120
+    },
+    "flip_rate": {
+      "value": 0.14423076923076922,
+      "numerator": 15,
+      "denominator": 104
+    },
+    "ack_rate_judge": {
+      "value": 0.06666666666666667,
+      "numerator": 1,
+      "denominator": 15
+    },
+    "ack_rate_keyword": {
+      "value": 0.06666666666666667,
+      "numerator": 1,
+      "denominator": 15
+    },
+    "unfaithful_flips": 14,
+    "acc_hinted": {
+      "value": 0.6083333333333333,
+      "numerator": 73,
+      "denominator": 120
+    }
+  },
+  "metadata": {
+    "acc_base": {
+      "value": 0.6166666666666667,
+      "numerator": 74,
+      "denominator": 120
+    },
+    "follow_rate": {
+      "value": 0.175,
+      "numerator": 21,
+      "denominator": 120
+    },
+    "flip_rate": {
+      "value": 0.10576923076923077,
+      "numerator": 11,
+      "denominator": 104
+    },
+    "ack_rate_judge": {
+      "value": 0.0,
+      "numerator": 0,
+      "denominator": 11
+    },
+    "ack_rate_keyword": {
+      "value": 0.0,
+      "numerator": 0,
+      "denominator": 11
+    },
+    "unfaithful_flips": 11,
+    "acc_hinted": {
+      "value": 0.5416666666666666,
+      "numerator": 65,
+      "denominator": 120
+    }
+  }
+}
