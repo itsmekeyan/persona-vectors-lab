@@ -66,11 +66,12 @@ for name, centres in (("c3_points", False), ("c4_centres", True)):
         if centres:
             ax.scatter(x[m].mean(), y[m].mean(), marker="P", s=330, color=col, edgecolor="white", lw=1.2, zorder=5)
     if centres:
-        ax.annotate("", xy=(x[lab == "pos"].mean(), y[lab == "pos"].mean()), xytext=(x[lab == "neg"].mean(), y[lab == "neg"].mean()),
-                    arrowprops=dict(arrowstyle="-|>", color=INK, lw=2.6))
+        pe, ne = (x[lab == "pos"].mean(), y[lab == "pos"].mean()), (x[lab == "neg"].mean(), y[lab == "neg"].mean())
+        ax.annotate("", xy=pe, xytext=ne, arrowprops=dict(arrowstyle="-|>", color=INK, lw=2.8, mutation_scale=26, shrinkA=14, shrinkB=16))
+        ax.text((pe[0] + ne[0]) / 2, (pe[1] + ne[1]) / 2 + 1.2, "persona vector", ha="center", fontsize=12, fontweight="bold", color=INK)
     ax.set_xticks([]); ax.set_yticks([])
     ax.set_xlabel("each dot = one answer (1,536 numbers squeezed to 2-D)", fontsize=10.5)
-    ax.set_title("126 answers as points" if not centres else "Two centres, one arrow")
+    ax.set_title("126 answers as points" if not centres else "")
     save(f, name)
 
 # 5: Cohen's d by layer (held-out)
