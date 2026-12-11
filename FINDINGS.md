@@ -101,3 +101,7 @@ Running notes on what the experiments actually show, for the talk. Numbers are c
   spillover*, not the narrow trained behaviour (as the paper describes; data screening is the tool
   for that). **Side effect:** sycophancy rose to **51.0** (bad: 30.2); blocking one trait seems to
   push the shift elsewhere. Honest caveat for the talk.
+- Sycophancy, same pattern: random-weights AUROC 0.91–1.00 vs real 0.94–0.97; steering with the
+  persona vector → 25.4 / 52.5 / **62.4**; norm-matched random directions → 10.4 / 11.0 / **11.5**.
+- Shuffled labels (50 seeds, DECISIONS #16): mean held-out AUROC **0.43–0.53** at every layer for
+  all three traits, i.e. chance, as expected.
