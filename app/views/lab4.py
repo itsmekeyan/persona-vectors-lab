@@ -68,8 +68,8 @@ def render() -> None:
     ])
 
     cols = st.columns(4)
-    cols[0].metric("SAE", f"Gemma Scope, layer 12, {features['sae_info'].get('l0', '?')} L0")
-    cols[1].metric("Reconstruction quality", "n/a" if fve is None else f"{fve * 100:.0f}% of variance",
+    cols[0].metric("Gemma Scope SAE", "L12 · 16k", help=f"Layer 12 residual SAE, 16k features, average L0 {features['sae_info'].get('l0', '?')}")
+    cols[1].metric("Reconstruction quality", "n/a" if fve is None else f"{fve * 100:.0f}%",
                    help="Fraction of variance in the residual stream that the SAE explains.")
     cols[2].metric("Top-20 overlap", f"{features['overlap_top20']} / 20",
                    help="Features in both the top 20 by activation difference and the top 20 by cosine to the vector.")

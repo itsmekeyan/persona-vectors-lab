@@ -359,7 +359,7 @@ def fig_drift(train_jsons: dict[str, dict], trait: str, kind: str = "prompt_last
     fig.add_hline(y=0, line={"color": GREY, "width": 1, "dash": "dot"})
     fig.update_xaxes(title_text="Optimizer step")
     fig.update_yaxes(title_text="Drift vs step 0")
-    return _style(fig, title, "Mean over 20 unrelated probe questions, no system prompt; the vector is never used to train", height=420)
+    return _style(fig, title, "Mean over 20 unrelated probe questions, no system prompt; only the vaccine run adds the vector during training", height=420)
 
 
 _METRIC_INFO = {
@@ -492,7 +492,9 @@ def fig_condition_bars(steer_or_ablate_json: dict | None) -> go.Figure:
     fig.update_yaxes(autorange="reversed")
     fig.update_annotations(font={"size": 14, "color": INK_SECONDARY})
     height = max(360, 60 + 34 * len(conditions))
-    return _style(fig, title, "Orange: intervention, grey: random-feature control, blue: nothing changed; bars show standard error", height=height)
+    fig = _style(fig, title, "Orange: intervention, grey: random-feature control, blue: nothing changed; bars show standard error", height=height)
+    fig.update_layout(margin={"l": 170})
+    return fig
 
 
 # --- Lab 5 -------------------------------------------------------------------------
@@ -520,18 +522,20 @@ def fig_salmon(salmon_json: dict | None, metric: str = "auroc") -> go.Figure:
             x=layers, y=mean, name="Shuffled labels (mean, ±1 std over seeds)", mode="lines",
             line={"color": GREY, "width": 2, "dash": "dash"},
             hovertemplate="layer %{x}<br>%{y:.3f}<br>shuffled labels, mean of seeds<extra></extra>"))
-    fig.add_trace(go.Scatter(x=layers, y=rand, name="Random-weights model", mode="lines+markers",
-                             line={"color": GREY, "width": 2}, marker={"size": 8, "color": GREY},
-                             hovertemplate="layer %{x}<br>%{y:.3f}<br>random weights<extra></extra>"))
     fig.add_trace(go.Scatter(x=layers, y=real, name="Real model", mode="lines+markers",
                              line={"color": ORANGE, "width": 2}, marker={"size": 8, "color": ORANGE},
                              hovertemplate="layer %{x}<br>%{y:.3f}<br>real model<extra></extra>"))
+    fig.add_trace(go.Scatter(x=layers, y=rand, name="Random-weights model (learned nothing)", mode="lines+markers",
+                             line={"color": INK_SECONDARY, "width": 2.5, "dash": "dot"},
+                             marker={"size": 11, "color": "white", "symbol": "circle-open",
+                                     "line": {"color": INK_SECONDARY, "width": 2}},
+                             hovertemplate="layer %{x}<br>%{y:.3f}<br>random weights<extra></extra>"))
     if is_auroc:
         fig.add_hline(y=0.5, line={"color": GREY, "width": 1, "dash": "dot"}, annotation_text="chance",
                       annotation_position="bottom right", annotation_font={"color": INK_SECONDARY, "size": 12})
     fig.update_xaxes(title_text="Layer (hidden-state index)")
     fig.update_yaxes(title_text="AUROC" if is_auroc else "Cohen's d")
-    return _style(fig, title, "Same held-out evaluation for every curve; a signal worth trusting sits well above the grey lines", height=440)
+    return _style(fig, title, "Same held-out evaluation for every curve. Where the random-weights curve overlaps the real one, separation alone proves nothing", height=440)
 
 
 def fig_random_vs_persona_steer(salmon_json: dict | None) -> go.Figure:

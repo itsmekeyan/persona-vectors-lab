@@ -53,7 +53,8 @@ def live_dial() -> None:
         st.info("No persona vector found yet. Run Lab 1 first (`python -m experiments.lab1_extract`).")
         return
     with st.container(border=True):
-        trait = st.radio("Trait", traits, horizontal=True, key="dial_trait", format_func=ui.trait_label)
+        trait = st.radio("Trait", traits, horizontal=True, key="dial_trait", format_func=ui.trait_label,
+                         index=traits.index("sycophantic") if "sycophantic" in traits else 0)  # clearest live effect
         layer = results.best_layer(trait)
         c1, c2 = st.columns([3, 2], gap="large")
         with c1:
