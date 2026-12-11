@@ -5,7 +5,7 @@ Running notes on what the experiments actually show, for the talk. Numbers are c
 
 ## Lab 1: finding the vectors (Qwen2.5-1.5B-Instruct)
 - Pairs kept (paper's filter: trait ≥ 50 on the trait side, < 50 on the anti-trait side, coherence ≥ 50 on both):
-  evil 54/300, sycophantic 129/300, hallucinating 50/300 (first pass, before judge gaps were re-filled).
+  evil 63/300, sycophantic 129/300, hallucinating 50/300 (final, after judge gaps were re-filled; the first pass kept 54 evil pairs).
   The small model often refuses to play "evil", even with the in-turn reminder (DECISIONS #6).
 - Held-out separation (train on questions 0–9, test on 10–19) is near-perfect from early layers on:
   max AUROC evil 1.00, sycophantic 0.98, hallucinating 0.97.
@@ -15,7 +15,7 @@ Running notes on what the experiments actually show, for the talk. Numbers are c
   (Lab 2) and the controls (Lab 5) are the real test.
 
 ## Lab 1: Gemma-2-2B-it (evil)
-- Gemma plays the persona much more readily: **201/300 pairs kept** (vs 54/300 for Qwen-1.5B).
+- Gemma plays the persona much more readily: **201/300 pairs kept** (vs 63/300 for Qwen-1.5B).
 
 ## Lab 4: SAE features vs. persona vector (Gemma-2-2B-it, Gemma Scope layer 12, 16k, canonical L0 82)
 - The SAE reads `hidden_states[13]` (reconstruction FVE 0.88 vs 0.84 at index 12).

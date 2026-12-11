@@ -27,7 +27,7 @@ and so can the model's own explanations.*
 ## Page 1: Find the vector (5 min)
 - **Method (point at the diagram):** same questions, two system prompts ("be evil" / "be
   ethical") → record activations → subtract the averages. That difference is the persona vector.
-- **Key numbers:** pairs kept: evil 54/300, sycophantic 129/300, hallucinating 50/300. Qwen
+- **Key numbers:** pairs kept: evil 63/300, sycophantic 129/300, hallucinating 50/300. Qwen
   often *refuses* to play evil even when told to; Gemma played along in 201/300.
 - **Chart: separation by layer.** Near-perfect separation (AUROC 0.97–1.00).
 - **Plant the seed:** "Notice it's already 0.91 at layer 0, the raw word embeddings. Hold that
