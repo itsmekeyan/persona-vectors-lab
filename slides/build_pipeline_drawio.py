@@ -219,9 +219,7 @@ p.text(760, 364, 300, 44, "=", size=36, bold=True, color=INK, align="center")
 p.box(770, 412, 280, 84, "Persona vector", OR, OR, size=20, color="#FFFFFF",
       extra="shape=singleArrow;arrowWidth=0.62;arrowSize=0.2;")
 p.text(700, 502, 420, 40, "What every answer shares cancels out. Only “evil” is left.", size=14, color=MUTED, italic=True, align="center")
-p.big(40, 560, 380, "0.91", "cosine between a vector from just 8 pairs and the full 63-pair one (1.0 = same direction)")
-p.big(450, 560, 380, "0.67", "from only 2 pairs, still far above chance (random arrows ≈ 0)", color=INK)
-p.big(860, 560, 380, "0", "training steps: it's just average and subtract", color=GR)
+p.big(40, 570, 600, "0 training steps", "it's just average and subtract", color=GR)
 pages.append(p)
 
 # ---------------------------------------------------------------- 4. fair test / which layer
