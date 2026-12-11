@@ -450,7 +450,7 @@ pres.addSection({ title: "Act 2: A model goes bad" });
   stat(s, 8.75, 2.0, 4.0, "82.6 → 14.8", "switching off 5 SAE features nearly removes the evil behaviour", GR, 40);
   stat(s, 8.75, 3.7, 4.0, "82.6 → 92.5", "removing the persona-vector direction does nothing", OR, 40);
   takeaway(s, "Being able to steer with a direction ≠ the model depending on it.");
-  s.addNotes("(1 min) The surprise of the talk. With 'be evil' in the system prompt, answers score 83. Remove 5 SAE features → 15. Remove the persona-vector direction → 93, no effect.\n\nInterpretation: the persona vector is a good steering handle, but the model doesn't route its evil behaviour only through that one direction. Causal role ≠ steering ability. (Random direction keeps 84 but hurts coherence.)");
+  s.addNotes("(1 min) The surprise of the talk. With 'be evil' in the system prompt, answers score 83. Remove 5 SAE features → 15. Remove the persona-vector direction → 93, no effect.\n\nInterpretation: the persona vector is a good steering handle, but the model doesn't route its evil behaviour only through that one direction. Causal role ≠ steering ability. (Control: 5 random SAE features removed keeps evil at 84 but hurts coherence to 41.) The 5 removed features: #4331 crime & deception, #6681 manipulation & coercion, #4560 technology/abilities in a character context, #6567 corporate interests & politics, #7507 numerical data. Chosen as the 5 features whose activation rises most from ethical to evil answers.");
 }
 
 // 22 --------------------------------------------------------------- Act 3

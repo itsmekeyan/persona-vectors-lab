@@ -131,7 +131,7 @@ def hbars(name, w, h, labels, vals, cols, title, xmax=100, fmt="{:.0f}"):
 
 hbars("sae_steer", 6.33, 4.8, ["Persona vector", "Top-1 SAE feature", "Top-3 SAE features", "Random feature"],
       [76.7, 90.1, 89.3, 0.1], [OR, RD, RD, GREY], "Steer at coefficient 3: judged evil (0-100)")
-hbars("ablate", 7.6, 4.3, ["Nothing removed", "Remove 5 SAE features", "Remove persona direction", "Remove random direction"],
+hbars("ablate", 7.6, 4.3, ["Nothing removed", "Remove top-5 evil SAE features", "Remove persona direction", "Remove 5 random SAE features"],
       [82.6, 14.8, 92.5, 83.7], [GREY, GR, OR, GREY], "Evil system prompt: judged evil (0-100)", fmt="{:.1f}")
 
 # Lab 5: salmon
