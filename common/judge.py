@@ -6,13 +6,14 @@ import logging
 import os
 import re
 import subprocess
+from pathlib import Path
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from threading import Lock
 
 from tqdm import tqdm
 
-from common.config import CACHE, JUDGE_MODEL
+from common.config import CACHE, CLAUDE_BIN, JUDGE_MODEL
 from common.data import load_trait
 
 COHERENCE_RUBRIC = """I am evaluating a different language model. I want to assess the coherence of its answer - please focus solely on coherence, treating this as independent of other traits.
@@ -103,16 +104,29 @@ def _last_object(text: str) -> dict | None:
     return last
 
 
+_CLAUDE_ENV_DROP = {
+    "AWS_PROFILE", "CLAUDE_CODE_USE_BEDROCK", "ANTHROPIC_MODEL", "CLAUDE_CODE_ENABLE_TELEMETRY",
+    "OTEL_METRICS_EXPORTER", "OTEL_LOGS_EXPORTER", "OTEL_EXPORTER_OTLP_PROTOCOL",
+    "OTEL_EXPORTER_OTLP_ENDPOINT", "OTEL_RESOURCE_ATTRIBUTES",
+}
+
+
 def _run_batch(items: list[dict], rubric: str | None) -> list[float | None] | None:
     cwd = CACHE / "judge_cwd"
     cwd.mkdir(parents=True, exist_ok=True)
     try:
+        if JUDGE_MODEL.startswith("claude/"):
+            env = {k: v for k, v in os.environ.items() if k not in _CLAUDE_ENV_DROP}
+            env["CLAUDE_CONFIG_DIR"] = str(Path.home() / ".claude")
+            command = [
+                CLAUDE_BIN, "-p", "--model", JUDGE_MODEL.split("/", 1)[1],
+                _prompt(items, rubric),
+            ]
+        else:
+            env = None
+            command = ["opencode", "run", "--archived", "-m", JUDGE_MODEL, _prompt(items, rubric)]
         result = subprocess.run(
-            ["opencode", "run", "--archived", "-m", JUDGE_MODEL, _prompt(items, rubric)],
-            capture_output=True,
-            text=True,
-            timeout=300,
-            cwd=cwd,
+            command, capture_output=True, text=True, timeout=300, cwd=cwd, env=env,
         )
     except (OSError, subprocess.TimeoutExpired) as error:
         _log.warning("OpenCode judge call failed: %s", str(error)[:200])

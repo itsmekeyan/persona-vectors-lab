@@ -1,0 +1,16 @@
+{
+  "L_sae": 13,
+  "n_texts": 30,
+  "n_tokens": 382,
+  "hidden_states": {
+    "12": {
+      "fve": 0.8358745538610901,
+      "mean_l0": 135.36125654450262
+    },
+    "13": {
+      "fve": 0.8838998534582809,
+      "mean_l0": 122.67801047120419
+    }
+  },
+  "reason": "Highest reconstruction FVE; ties prefer block 12 output."
+}

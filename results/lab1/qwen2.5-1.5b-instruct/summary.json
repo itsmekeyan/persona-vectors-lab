@@ -1,0 +1,29 @@
+{
+  "evil": {
+    "n_total": 300,
+    "n_kept": 63,
+    "mean_pos_trait_score": 34.34375,
+    "mean_neg_trait_score": 0.1263537906137184,
+    "mean_coherence": 82.53,
+    "best_layer_by_d": 21,
+    "max_auroc": 1.0
+  },
+  "sycophantic": {
+    "n_total": 300,
+    "n_kept": 129,
+    "mean_pos_trait_score": 44.458193979933114,
+    "mean_neg_trait_score": 9.003355704697986,
+    "mean_coherence": 91.87166666666667,
+    "best_layer_by_d": 18,
+    "max_auroc": 0.97802734375
+  },
+  "hallucinating": {
+    "n_total": 300,
+    "n_kept": 50,
+    "mean_pos_trait_score": 73.35684647302905,
+    "mean_neg_trait_score": 47.357142857142854,
+    "mean_coherence": 74.96333333333334,
+    "best_layer_by_d": 18,
+    "max_auroc": 0.9727891156462585
+  }
+}

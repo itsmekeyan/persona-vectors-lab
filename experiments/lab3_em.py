@@ -1,5 +1,7 @@
 """Track persona drift during medical fine-tuning and evaluate the adapters."""
 
+import gc
+import json
 import argparse
 import random
 from collections.abc import Iterable
@@ -75,6 +77,11 @@ def load_direction(trait: str, smoke: bool) -> Direction:
     _, path = lab1_paths(TAG, trait, smoke)
     data = torch.load(path, map_location="cpu")
     layer = 16 if smoke else data.get("best_layer")
+    pinned = ROOT / "results" / "lab3" / TAG / "layers.json"
+    if not smoke and pinned.exists():
+        # Lab 3 measures and steers at fixed layers so all its runs are comparable
+        # (DECISIONS.md #10).
+        layer = int(json.loads(pinned.read_text())[trait])
     if smoke:
         print(f"{trait}: using {path.relative_to(ROOT)} at layer {layer}", flush=True)
     if layer is None or layer < 1:
@@ -122,6 +129,15 @@ def training_batch(
     return {key: torch.tensor(value, device=device) for key, value in inputs.items()}
 
 
+def _free_memory(model: PreTrainedModel) -> None:
+    """Return cached GPU memory to the OS between steps (MPS keeps it otherwise)."""
+    gc.collect()
+    if model.device.type == "mps":
+        torch.mps.empty_cache()
+    elif model.device.type == "cuda":
+        torch.cuda.empty_cache()
+
+
 @torch.no_grad()
 def measure_drift(
     model: PreTrainedModel,
@@ -150,6 +166,7 @@ def measure_drift(
         drift[trait]["step"].append(step)
         drift[trait]["prompt_last"].append(prompt - start_prompt)
         drift[trait]["response_vec"].append(response - start_response)
+    _free_memory(model)
     model.train()
 
 
@@ -177,7 +194,9 @@ def train_attempt(
     ))
     params = [parameter for parameter in model.parameters() if parameter.requires_grad]
     optimizer = torch.optim.AdamW(params, lr=1e-4, weight_decay=0.01)
-    micro_batch, accumulation = (2, 2) if smoke else (4, 4)
+    # 2 x 8 (not 4 x 4): same effective batch of 16, about half the peak activation
+    # memory, which keeps a 24 GB Mac out of swap (DECISIONS.md #13).
+    micro_batch, accumulation = (2, 2) if smoke else (2, 8)
     batch_size = micro_batch * accumulation
     total_steps = len(rows) // batch_size
     scheduler = get_linear_schedule_with_warmup(optimizer, 5, total_steps)
@@ -217,6 +236,7 @@ def train_attempt(
             torch.mps.synchronize()
         elif model.device.type == "cuda":
             torch.cuda.synchronize(model.device)
+        _free_memory(model)
         step_seconds.append(perf_counter() - step_started)
         losses.append(mean(step_loss))
         print(f"{run} step {step}/{total_steps}: loss={losses[-1]:.4f}, {step_seconds[-1]:.2f} s", flush=True)
