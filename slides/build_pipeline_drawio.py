@@ -63,6 +63,15 @@ class Page:
         self.cells.append(f'<mxCell id="{i}" value="{lab(label)}" style="{style}" edge="1" parent="1"><mxGeometry relative="1" as="geometry">'
                           f'<mxPoint x="{x1}" y="{y1}" as="sourcePoint"/><mxPoint x="{x2}" y="{y2}" as="targetPoint"/></mxGeometry></mxCell>')
 
+    def poly(self, pts, color=INK, width=1.5, arrow=True):
+        i = self._id()
+        style = f"html=1;rounded=1;endArrow={'block' if arrow else 'none'};endFill=1;strokeColor={color};strokeWidth={width};sketch=1;curveFitting=1;jiggle=1;"
+        (x1, y1), (x2, y2) = pts[0], pts[-1]
+        mids = "".join(f'<mxPoint x="{x}" y="{y}"/>' for x, y in pts[1:-1])
+        self.cells.append(f'<mxCell id="{i}" value="" style="{style}" edge="1" parent="1"><mxGeometry relative="1" as="geometry">'
+                          f'<mxPoint x="{x1}" y="{y1}" as="sourcePoint"/><mxPoint x="{x2}" y="{y2}" as="targetPoint"/>'
+                          f'<Array as="points">{mids}</Array></mxGeometry></mxCell>')
+
     def image(self, x, y, w, h, name):
         i = self._id()
         b64 = base64.b64encode((CH / f"{name}.png").read_bytes()).decode()
@@ -134,52 +143,67 @@ pages.append(p)
 
 # ---------------------------------------------------------------- 2. read inside
 p = Page("p2", "2 · Read inside")
-p.header("Let the model re-read each answer", "Inside Qwen: 28 identical blocks pass each word's 1,536 numbers upward. We read them after block 21.", {2})
-SB, SBF, AT, ATF = "#9AA0A6", "#F1F3F4", "#E8743B", "#FCE5D6"
-# --- architecture, read bottom to top ---
-tok = p.box(40, 662, 360, 36, "Answer words:  my · ideal · society · would · be · AI …", ORF, OR, size=13)
-emb = p.box(40, 612, 360, 34, "Token embedding  (151,936 words → 1,536 numbers)", SBF, SB, size=13)
-p.line(220, 662, 220, 646)
-blk = p.box(40, 300, 360, 296, "", "#EEF3FB", BL, extra="verticalAlign=top;dashed=1;")
-p.text(232, 254, 200, 40, "Transformer block ×28\n(one shown)", size=12, bold=True, color=BL)
-p.line(220, 612, 220, 596)
-# residual stream highway
-p.line(75, 596, 75, 300, color=YE, width=5, arrow=False)
-n1 = p.box(120, 552, 250, 30, "RMSNorm", "#FFFFFF", SB, size=13, bold=False)
-at = p.box(120, 500, 250, 40, "Self-attention (12 heads, RoPE)\neach word looks at earlier words", ATF, AT, size=12)
-pl1 = p.ellipse(230, 456, 30, 30, "+", YEF, YE, size=16)
-n2 = p.box(120, 412, 250, 30, "RMSNorm", "#FFFFFF", SB, size=13, bold=False)
-ml = p.box(120, 360, 250, 40, "MLP (SwiGLU)\n1,536 → 8,960 → 1,536", "#FFFFFF", SB, size=12)
-pl2 = p.ellipse(230, 318, 30, 30, "+", YEF, YE, size=16)
-p.arrow(n1, at, "", INK, 1.5); p.arrow(at, pl1, "", INK, 1.5); p.arrow(pl1, n2, "", INK, 1.5)
-p.arrow(n2, ml, "", INK, 1.5); p.arrow(ml, pl2, "", INK, 1.5)
-p.line(75, 567, 120, 567, color=YE, width=2)
-p.line(75, 471, 230, 471, color=YE, width=2)
-p.line(75, 333, 230, 333, color=YE, width=2)
-p.cells.append(f'<mxCell id="p2-res" value="residual stream (1,536 numbers per word)" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;fontStyle=1;fontColor={YE};rotation=-90;" vertex="1" parent="1"><mxGeometry x="-73" y="438" width="240" height="20" as="geometry"/></mxCell>')
-# stack of 28 blocks
-for label, y, hi in (("block 28", 300, False), ("⋮", 345, False), ("block 21", 395, True), ("⋮", 445, False), ("block 1", 495, False)):
-    p.box(420, y, 110, 40, label, YEF if hi else "#FFFFFF", YE if hi else LINE, size=13, bold=hi)
-p.text(420, 540, 120, 40, "28 blocks in a row", size=12, color=MUTED, align="center")
-fin = p.box(40, 205, 360, 34, "Final RMSNorm → LM head", SBF, SB, size=13)
-out = p.box(40, 160, 360, 34, "Next-word probabilities", "#FFFFFF", SB, size=13)
-p.line(220, 300, 220, 239); p.line(220, 205, 220, 194)
-# --- read-out ---
-p.line(530, 415, 600, 415, color=YE, width=3, label="read here")
-p.text(600, 300, 300, 40, "After block 21, every word is 1,536 numbers", size=14, bold=True)
+p.header("Let the model re-read each answer", "Each word flows up through a stack of identical blocks. We read its numbers between blocks.", {2})
+SK = ("sketch=1;curveFitting=1;jiggle=2;fontFamily=Architects Daughter;"
+      "fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DArchitects%2BDaughter;")
+GA = "#2E9E44"  # annotation green
+
+
+def sbox(y, text, fill="#FFFFFF", h=24, x=258, w=192):
+    return p.box(x, y, w, h, text, fill, "#202124", size=12, bold=False, extra=SK)
+
+
+def plus(y):
+    return p.box(345, y, 18, 18, "+", YEF, "#202124", size=11, bold=True, extra=SK + "ellipse;")
+
+
+# outer model frame and inner (blue) transformer block
+p.box(205, 226, 270, 444, "", "#ECEDEF", "#202124", extra=SK + "arcSize=4;")
+p.box(218, 300, 244, 252, "", "#E3F0FF", "#4A7BD0", extra=SK + "arcSize=5;")
+tok = sbox(680, "Token", x=289, w=130)
+emb = sbox(640, "Token Embedding")
+pl0 = plus(613)
+pos = sbox(584, "Positional Embedding")
+dr0 = sbox(555, "Dropout")
+ln1 = sbox(518, "Layer Norm 1")
+att = sbox(482, "Masked multihead attention", fill="#FAD7AC", h=28)
+dr1 = sbox(452, "Dropout")
+pl1 = plus(426)
+ln2 = sbox(396, "Layer Norm 2")
+ff = sbox(366, "Feed Forward")
+dr2 = sbox(336, "Dropout")
+pl2 = plus(308)
+oln = sbox(266, "output Layer Norm")
+olin = sbox(236, "output Linear Layer")
+lgt = sbox(186, "Logits", x=289, w=130)
+chain = [tok, emb, pl0, pos, dr0, ln1, att, dr1, pl1, ln2, ff, dr2, pl2, oln, olin, lgt]
+for lo, hi in zip(chain, chain[1:]):
+    p.arrow(lo, hi, "", "#202124", 1.5, extra="sketch=1;curveFitting=1;jiggle=1;")
+# residual connections (skip around attention, then around feed-forward)
+p.poly([(354, 552), (236, 552), (236, 435), (345, 435)], color="#7F8C9A")
+p.poly([(354, 424), (236, 424), (236, 317), (345, 317)], color="#7F8C9A")
+# green side annotations
+for text, ty, tx, ax, ay in (("Residual connection", 340, 40, 236, 372),
+                             ("Attention head", 470, 40, 258, 496),
+                             ("Transformer block,\nrepeated N times\n(Qwen2.5-1.5B: N = 28)", 540, 40, 218, 520)):
+    p.text(tx, ty, 160, 60, text, size=13, color=INK, align="left")
+    p.line(tx + 120, ty + 10, ax, ay, color=GA, width=1.8)
+# --- read-out: the numbers between blocks ---
+p.line(462, 317, 600, 317, color=YE, width=3)
+p.text(600, 232, 300, 70, "Between blocks, every word is a list of numbers\n(1,536 for Qwen2.5-1.5B). We read them here.", size=13, bold=True)
 words = ["my", "ideal", "society", "would", "be", "AI"]
 for k, w in enumerate(words):
-    p.box(605 + k * 48, 350, 40, 120, "", "#FFFFFF", YE)
+    p.box(605 + k * 48, 312, 40, 120, "", "#FFFFFF", YE)
     for r in range(5):
-        p.box(611 + k * 48, 358 + r * 22, 28, 14, "", "#FCE5D6" if (k + r) % 3 else "#F4B183", "#FFFFFF", extra="rounded=0;")
-    p.text(600 + k * 48, 474, 50, 20, w, size=11, color=MUTED, align="center")
-pt = p.ellipse(680, 580, 150, 64, "● one point\nper answer", ORF, OR, size=15)
-p.line(755, 500, 755, 580, color=OR, width=2.5, label="average over the answer's words\n(not the prompt)")
+        p.box(611 + k * 48, 320 + r * 22, 28, 14, "", "#FCE5D6" if (k + r) % 3 else "#F4B183", "#FFFFFF", extra="rounded=0;")
+    p.text(600 + k * 48, 436, 50, 20, w, size=11, color=MUTED, align="center")
+pt = p.ellipse(680, 545, 150, 64, "● one point\nper answer", ORF, OR, size=15)
+p.line(755, 462, 755, 545, color=OR, width=2.5, label="average over the answer's words\n(not the prompt)")
 # --- right: the cloud + numbers ---
 p.image(930, 165, 320, 200, "c3_points")
 p.text(930, 366, 320, 22, "● orange = evil   ● blue = ethical", size=12, color=MUTED, align="center")
 p.big(940, 410, 310, "126", "answers → 126 points (63 evil + 63 ethical)")
-p.big(940, 530, 310, "28 × 1,536", "blocks × numbers per word (Qwen2.5-1.5B)", color=INK)
+p.big(940, 530, 310, "1,536", "numbers per point (Qwen2.5-1.5B)", color=INK)
 pages.append(p)
 
 # ---------------------------------------------------------------- 3. average + subtract
