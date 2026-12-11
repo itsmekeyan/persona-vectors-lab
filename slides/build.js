@@ -535,7 +535,10 @@ pres.addSection({ title: "Close" });
   T(s, "Papers", { x: 0.8, y: 4.5, w: 5, h: 0.35, fontSize: 14, bold: true, color: INK });
   s.addText(papers.map(([t, u], i) => ({ text: t, options: { hyperlink: { url: u }, breakLine: i < papers.length - 1 } })),
     { isTextBox: true, x: 0.8, y: 4.9, w: 6.5, h: 1.6, fontSize: 13, color: "1A73E8", margin: 0, valign: "top" });
-  T(s, "Everything shown ran on one laptop overnight: 5 notebooks + a live app.", { x: 7.6, y: 4.9, w: 5, h: 0.8, fontSize: 14, color: MUTED });
+  T(s, "Code, notebooks, app and slides", { x: 7.6, y: 4.5, w: 5, h: 0.35, fontSize: 14, bold: true, color: INK });
+  s.addText([{ text: "github.com/itsmekeyan/persona-vectors-lab", options: { hyperlink: { url: "https://github.com/itsmekeyan/persona-vectors-lab" } } }],
+    { isTextBox: true, x: 7.6, y: 4.9, w: 5.2, h: 0.45, fontSize: 16, bold: true, color: "1A73E8", margin: 0, valign: "top" });
+  T(s, "Everything shown ran on one laptop overnight.", { x: 7.6, y: 5.4, w: 5, h: 0.4, fontSize: 13, color: MUTED });
   T(s, "Distill Zero #4, 11th Dec 2026, presented by Karthikeyan", { x: 0.8, y: 6.6, w: 9, h: 0.4, fontSize: 14, color: MUTED });
   motif(s, 9.7, 1.0, 1.05, false);
   s.addNotes("Q&A. Likely questions: why a 1.5B model (laptop, overnight), who judged (Claude Haiku, cached, filtered), why so few evil pairs (the model refuses), why effects are weaker than the papers (small model; directions all match), what is n (24 answers per model for EM, 30 held-out pairs for Lab 1).");
