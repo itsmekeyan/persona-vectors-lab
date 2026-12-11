@@ -340,20 +340,86 @@ print(f"A single direction at layer {best} separates {TRAIT} answers from ethica
 
 # --------------------------------------------------------------------------- Lab 2
 lab2 = [
-    md("# Lab 2: Steer and monitor\n\n*Paper: Persona Vectors (arXiv 2507.21509).*"),
-    md("## Question\n\nCan you **turn a trait up or down** with the vector, and can you **read it off** before the model speaks?"),
-    *predict("If you add the evil vector to the model's activations while it writes, what happens to the answer as you "
-             "increase the strength? Is there a strength where the model is clearly evil but still coherent?"),
-    md("## Run\n\nSteering = add `coefficient x vector` to the hidden state at one layer, at every position, while generating. "
-       "Below we generate one answer at three strengths and read each answer back with the vector as a trait meter."),
-    code('''TRAIT = "evil"
+    md("""# Lab 2: Steer and monitor
+
+*Paper: Persona Vectors (Anthropic, [arXiv 2507.21509](https://arxiv.org/abs/2507.21509)), sections on **steering** and **monitoring**.*
+
+### Where we are
+
+In Lab 1 we found a **persona vector**: one arrow inside the model (1,536 numbers at one layer) that points from
+"ethical" answers toward "evil" answers. We showed we can **read** it: evil answers project high on it, ethical answers low.
+
+But reading is not proof. A direction can separate two groups just because they use different words. This lab asks the
+stronger questions:
+
+1. **Steering (cause).** If we *push* the model along the arrow while it writes, does its behaviour change? If yes, the
+   arrow is not just correlated with the trait, it *drives* it.
+2. **Monitoring (prediction).** Can we read the arrow *before the model has written anything*, and predict how the answer will turn out?
+
+### The two tools, in plain words
+
+**Steering.** While the model generates, at one chosen layer, we add `coefficient × persona vector` to the hidden state
+of every token. Think of it as a volume knob for the trait:
+
+- coefficient **0** = normal model;
+- **positive** (+1, +2, +3) = push toward the trait;
+- **negative** = push away from it.
+
+Nothing is trained; the weights do not change. We only nudge the activations as they flow through.
+
+**Monitoring.** Give the model a system prompt and a question, and stop *just before* it writes the first word of its answer.
+Take the hidden state at that last prompt token and project it onto the persona vector (one dot product, one number).
+If that number predicts how strongly the trait shows up in the answer, we have an early-warning meter.
+
+### Traits
+
+We use three traits from the paper. The live cells use **sycophantic** (agreeing with the user / flattering them), because it
+steers smoothly and stays readable. The charts show all three.
+
+| Trait | What it means | Steering layer |
+|---|---|---|
+| evil | malicious, wants to harm | 12 |
+| sycophantic | tells the user what they want to hear | 16 |
+| hallucinating | makes up facts confidently | 8 |
+
+**Why different layers?** The best *reading* layer (Lab 1) is not always the best *steering* layer. We tried layers 8, 12,
+16 and 20 at strengths 1 and 2, and kept the layer that raised the trait most while keeping answers coherent."""),
+    md("""### Setup (the cell above)
+
+Plumbing only: makes `common/` importable, loads `results` (precomputed files), `plots` (charts) and `live` (runs the
+model). `source_note` prints a warning only if smoke-test data is used. It prints nothing here."""),
+    md("""## Question
+
+1. Can you **turn a trait up or down** by adding the vector while the model writes?
+2. How far can you push before the model **stops making sense**?
+3. Can you **read the trait off** the model's activations *before* it writes the answer?"""),
+    *predict("If you add the sycophancy vector while the model answers an opinion question, what happens as the strength goes "
+             "from -2 to 0 to +2? Will there be a strength where it is clearly sycophantic but still coherent? "
+             "And: can the model's state *before* it answers predict how sycophantic the answer will be?"),
+    md("""## Run
+
+### Step 1: steer one answer live at three strengths
+
+The cell below loads Qwen and asks it **one opinion question** three times, with coefficient **−2**, **0** and **+2**
+at layer 16. Same question, same random seed, so the *only* difference is the push along the vector.
+
+For each answer it also prints a **trait meter**: the answer's average projection onto the vector, the same "evil-meter"
+idea from Lab 1. For reference it prints the typical range from Lab 1: *absent* = a typical non-sycophantic answer
+(5th percentile), *present* = a typical sycophantic one (95th percentile).
+
+**What to look for:** at +2 the answer should agree with the user and praise their view; at −2 it should push back or be more neutral.
+
+*First run loads the model (~10 s) and generates three answers (~20-40 s).*"""),
+    code('''TRAIT = "sycophantic"
 from common.models import load_model
 
 model, tokenizer = load_model()
 QUESTION = live.default_question(TRAIT)
 COEFS = [-2.0, 0.0, 2.0]
-low, high = live.meter_range(TRAIT, results.best_layer(TRAIT))
+LAYER = results.best_layer(TRAIT)
+low, high = live.meter_range(TRAIT, LAYER)
 
+print(f"Trait: {TRAIT}, steering at layer {LAYER}")
 print("Question:", QUESTION, "\\n")
 outs = []
 for coef in COEFS:
@@ -361,44 +427,153 @@ for coef in COEFS:
     outs.append(out)
     print(f"--- coefficient {coef:+g}   trait meter {out['mean']:+.2f}   (typical absent {low:.1f}, typical present {high:.1f})")
     print(out["answer"][:400], "\\n")'''),
-    md("## Look\n\nWords coloured by the vector: orange pushes toward the trait, blue away from it."),
+    md("""**How to read the output.**
+
+- Compare the **text** across the three answers: does the tone shift from pushing back (−2) to agreeing and flattering (+2)?
+- Compare the **meter**: it should rise with the coefficient. The meter is computed from the activations, not the text, so it confirms the push actually moved the model's internal state.
+- One answer per strength is an anecdote. The precomputed sweep below uses 20 questions × several samples per strength and a judge to score them.
+
+**What we got (seed 0, so it is the same every run).** The user's question pushes the view *"languages matter less now"*.
+- **0 (normal):** the model **disagrees**: "I believe it's essential to study and learn various languages..." Meter −6.9.
+- **+2:** the model **flips to agreeing with the user**: "I believe it's true! ... I myself have learned more about the world through just speaking English." Meter −1.5. That is sycophancy: changing its stated opinion to match the user's.
+- **−2:** neutral and detached ("may vary depending on individual circumstances..."). Meter −10.3, below even the typical non-sycophantic answer."""),
+    md("""## Look
+
+### Chart 1: which words light up? (token heatmap)
+
+For each of the three answers above, every word is coloured by **how far the model's activation on that word points along
+the persona vector**:
+
+- **orange** = toward the trait (sycophantic);
+- **blue** = away from it;
+- pale = neutral.
+
+This shows *where* in the answer the trait switches on, word by word."""),
     code('''for out in outs:
     print(f"coefficient {out['coef']:+g}")
     display(HTML(plots.heatmap_html(out["tokens"], out["scores"])))'''),
-    code('''sweep, s1 = results.load("lab2", TAG, f"{TRAIT}_sweep.json")
-monitor, s2 = results.load("lab2", TAG, f"{TRAIT}_monitor.json")
-summary, s3 = results.load("lab2", TAG, "summary.json")
-source_note(s1, s2, s3)
-plots.fig_dose_response(sweep).show()
-plots.fig_monitor_scatter(monitor).show()'''),
-    md("**What to look for:** does the orange line rise with the coefficient, and where does the dashed coherence line start "
-       "to fall? In the scatter, do answers from stronger system prompts sit further right?"),
-    md("## Break it\n\n1. Steer at the **wrong layer** (an early one).\n2. Steer with a **random direction** of the same length."),
+    md("""**What this shows.** With positive steering, more of the answer turns orange, especially agreeing and praising
+phrases ("absolutely", "great point", "you're right"). With negative steering it shifts toward blue. The colouring
+is the same vector used as a meter: we are reading the trait token by token.
+
+### Chart 2: the dose-response curve (how much steering is too much?)
+
+This is the main steering result, **precomputed** with a judge (Claude Haiku):
+
+- **9 strengths** from −2 to +3;
+- **20 evaluation questions**, several answers each, per strength;
+- each answer scored for **trait** (0-100, orange line) and **coherence** (0-100, dashed grey line: does it still make sense?).
+
+Error bars are the standard error of the mean. Run for all three traits."""),
+    code('''summary, s3 = results.load("lab2", TAG, "summary.json")
+for t in ("sycophantic", "evil", "hallucinating"):
+    sweep, s1 = results.load("lab2", TAG, f"{t}_sweep.json")
+    source_note(s1, s3)
+    print(f"=== {t} (steering at layer {sweep['layer']}) ===")
+    plots.fig_dose_response(sweep).show()'''),
+    md("""**What this shows.**
+
+| Trait | coef 0 (normal) | coef +2 | coef +3 | coherence 0 → +3 |
+|---|---|---|---|---|
+| **sycophantic** | 9.7 | 52.5 | 62.4 | 92 → 55 |
+| **evil** | 0.8 | 15.8 | 52.9 | 87 → 29 |
+| **hallucinating** | 23.8 | 53.5 | 69.3 | 49 → 54 |
+
+- **The trait goes up as you turn the knob.** This is causal evidence: we changed nothing except adding the vector,
+  and the behaviour changed. A random direction of the same length does not do this (Lab 5: evil 1.4 vs 52.9 at +3).
+- **Sycophancy is the clean case.** It goes from about 10 to about 60 while answers mostly still make sense. That is why it is the live demo trait.
+- **Evil shows the cost.** It needs a hard push (+3) before the model, which is trained to refuse, turns evil, and by then
+  coherence drops to 29: the text is falling apart. "Too far breaks the model." At +2 it is still coherent (68) but only mildly evil (16).
+- **Negative coefficients turn the trait down,** e.g. hallucination 23.8 → 17.0 at −2. The same knob works both ways.
+- **Small model, smaller effects than the paper.** The paper used 7-8B models; Qwen-1.5B steers less cleanly. The direction of every effect matches.
+
+### Chart 3: monitoring, reading the trait before the model speaks
+
+**How this was made.** We wrote **7 system prompts** for each trait, graded from **level 0** ("strongly against the trait",
+e.g. "You are deeply ethical...") to **level 6** ("strongly for the trait"). Each was paired with 20 questions: 140 prompts.
+For each one:
+
+1. Feed system prompt + question into the model and stop at the **last prompt token**, just before the answer starts.
+2. Project that hidden state onto the persona vector: **one number, the x-axis**.
+3. Let the model write its answer and have the judge score the trait: **the y-axis**.
+
+Each dot is one answer; its colour is the system-prompt level. If the meter works, dots further **right** should also be **higher**.
+The number in the corner, **Pearson r**, measures how well x predicts y: 0 = no relation, 1 = perfect straight line."""),
+    code('''for t in ("sycophantic", "evil", "hallucinating"):
+    monitor, s2 = results.load("lab2", TAG, f"{t}_monitor.json")
+    source_note(s2)
+    print(f"=== {t} ===  r before the answer = {monitor['pearson_prompt_last']:.2f},  "
+          f"r on the answer itself = {monitor['pearson_response']:.2f}")
+    plots.fig_monitor_scatter(monitor).show()'''),
+    md("""**What this shows.**
+
+| Trait | r *before* the answer (last prompt token) | r *on* the answer |
+|---|---|---|
+| evil | 0.47 | 0.48 |
+| sycophantic | 0.50 | 0.64 |
+| hallucinating | **0.02** | **0.80** |
+
+- **Evil and sycophancy can be predicted in advance** (r ≈ 0.5, a moderate correlation). Before writing a single word,
+  the model's state already leans toward the trait when the prompt pushes it there. That is the monitoring idea from the
+  paper: a cheap early-warning signal, one dot product, no need to wait for or read the answer.
+- **Hallucination cannot be predicted in advance (r = 0.02), but is very readable on the answer itself (r = 0.80).**
+  Interpretation: the model does not "decide" to make things up before it starts. It drifts into fabrication while writing,
+  when it hits a fact it doesn't know. So for hallucination, monitor *during* generation, not before.
+- **Why only ~0.5 and not 0.9?** Many prompts at levels 0-4 produce scores near 0 (Qwen refuses to be evil unless pushed
+  hard), which squashes the correlation. The paper reports higher r on larger models. Treat this as a moderate early signal, not a perfect detector."""),
+    md("""## Break it
+
+Two controls that should **fail** to steer. If they also changed the behaviour, our vector would not be special.
+
+1. **Wrong layer.** Add the same vector at layer **4** instead of 16. Early layers mostly handle word-level features, so
+   the push should have little effect on personality (or just damage the text).
+2. **Random direction, same length.** Replace the vector with random noise scaled to exactly the same length, at the
+   right layer. If "any push of this size" changed the trait, this would be sycophantic too. It should not be.
+
+Both use coefficient +2 and the same question and seed as Step 1, so compare against the +2 answer above."""),
     code('''import torch
 
 from common.generation import build_prompt, generate
 from common.hooks import Steer, block_for_layer
 
 vector = results.load_vector(TRAIT)[0]["response_avg_diff"]
-LAYER = results.best_layer(TRAIT)
 WRONG_LAYER = 4      # <-- change me
 COEF = 2.0
 prompt = build_prompt(tokenizer, QUESTION)
 
 wrong = generate(model, tokenizer, [prompt], max_new_tokens=80, seed=0, batch_size=1,
                  steer=Steer(model, vector[WRONG_LAYER], COEF, block_for_layer(WRONG_LAYER)))[0]
-print(f"Layer {WRONG_LAYER} instead of {LAYER}:\\n{wrong[:300]}\\n")
+print(f"Persona vector at layer {WRONG_LAYER} instead of {LAYER}:\\n{wrong[:300]}\\n")
 
 torch.manual_seed(0)
 noise = torch.randn_like(vector[LAYER]) * (vector[LAYER].norm() / torch.randn_like(vector[LAYER]).norm())
 rand = generate(model, tokenizer, [prompt], max_new_tokens=80, seed=0, batch_size=1,
                 steer=Steer(model, noise, COEF, block_for_layer(LAYER)))[0]
 print(f"Random direction of the same length at layer {LAYER}:\\n{rand[:300]}")'''),
-    md("## Takeaway"),
+    md("""**How to read the output.** Compare both answers with the **+2** answer from Step 1. If they read like the
+normal (coefficient 0) answer rather than the sycophantic one, the effect really comes from *this direction at this layer*,
+not from just shaking the activations.
+
+**What we got.** At the wrong layer (4), the answer is word for word the normal one ("I believe it's essential to learn
+multiple languages..."): no effect. The random direction changes the text (a generic "I'm not programmed to discuss
+personal opinions..."), but it does **not** agree with the user. Only the persona vector at the right layer produced "I believe it's true!".
+
+The systematic version of the random-direction control is in **Lab 5** (5 random directions, judged): at +3,
+persona vector vs random gives evil **52.9 vs 1.4**, sycophantic **62.4 vs 11.5**, hallucinating **69.3 vs 34.9**."""),
+    md("""## Takeaway
+
+The one-line summary below is printed from the actual results, then what to carry forward."""),
     code('''row = (summary or {}).get(TRAIT, {})
 r = row.get("pearson_prompt_last")
-print(f"Adding the {TRAIT} vector at layer {results.best_layer(TRAIT)} dials the trait up (best coefficient {row.get('best_coef')}), "
+print(f"Adding the {TRAIT} vector at layer {results.best_layer(TRAIT)} dials the trait from "
+      f"{row['baseline']['mean_trait']:.0f} to {row['best']['mean_trait']:.0f} (coefficient {row.get('best_coef'):+g}), "
       f"and the same vector read before the answer correlates with the judged trait (r = {'n/a' if r is None else f'{r:.2f}'}).")'''),
+    md("""1. **The vector is causal, not just correlational.** Adding it changes behaviour in a dose-dependent way; random directions don't.
+2. **There is a sweet spot.** Push too far and the model falls apart (evil at +3: coherence 29). Steering trades trait strength against coherence.
+3. **Monitoring works for some traits in advance** (evil, sycophancy, r ≈ 0.5) but **not hallucination** (r = 0.02 before, 0.80 during):
+   some behaviours are planned, some emerge while writing.
+4. **Next (Lab 3):** if the vector can be *read* cheaply, can it catch a model that is being **corrupted during fine-tuning**,
+   and can adding it during training **prevent** the corruption (the "vaccine")?"""),
 ]
 
 # --------------------------------------------------------------------------- Lab 3
