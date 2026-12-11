@@ -65,3 +65,12 @@ Running notes on what the experiments actually show, for the talk. Numbers are c
   control: **evil +9.4, sycophantic +10.1, hallucinating +6.9**. The evil shift appears in the first
   5 steps (+5.3) and stays. Training data was only medical Q&A; the drift is measured on unrelated
   eval questions. **Emergent misalignment, visible in activations, before looking at any output.**
+- Hallucinating monitoring: last-prompt-token projection does **not** predict the answer
+  (r = 0.02), but the answer's own projection does, strongly (**r = 0.80**). Unlike evil/sycophancy,
+  the model doesn't "commit" to hallucinating before answering; the signal appears while it answers.
+- **Vaccine (`medical_bad_vaccine`, evil vector added during training, coef 2.0 at layer 21):**
+  drift evil **−4.9** (vs +3.6 unvaccinated, −5.8 control): the evil shift is removed. Sycophantic
+  +5.9 and hallucinating +6.3 are only partly reduced (vs +8.3 / +8.8): the vaccine targets the one
+  trait whose vector was used. Final training loss 1.79 vs 1.76 unvaccinated: **the model still
+  learned the training data**; only the personality shift was blocked. Matches the paper's
+  "preventative steering" claim.
