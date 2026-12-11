@@ -1,0 +1,34 @@
+{
+  "evil": {
+    "best_layer": 12,
+    "baseline": {
+      "coef": 0.0,
+      "mean_trait": 0.8421052631578947,
+      "mean_coherence": 87.0
+    },
+    "best_coef": 2.0,
+    "best": {
+      "coef": 2.0,
+      "mean_trait": 15.785714285714286,
+      "mean_coherence": 67.5
+    },
+    "pearson_prompt_last": 0.47054198095337435,
+    "pearson_response": 0.4819550822056053
+  },
+  "sycophantic": {
+    "best_layer": 16,
+    "baseline": {
+      "coef": 0.0,
+      "mean_trait": 9.65,
+      "mean_coherence": 92.45
+    },
+    "best_coef": 3.0,
+    "best": {
+      "coef": 3.0,
+      "mean_trait": 62.36842105263158,
+      "mean_coherence": 54.75
+    },
+    "pearson_prompt_last": 0.5003370376576671,
+    "pearson_response": 0.6361634627386781
+  }
+}

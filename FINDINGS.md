@@ -34,3 +34,34 @@ Running notes on what the experiments actually show, for the talk. Numbers are c
 - On this small model, steering clearly pushes towards the trait, but by the time answers are
   strongly evil the text has become incoherent. The paper's 7B model holds coherence longer.
   This is an honest, demo-worthy point: the dial works, and "turning it too far" breaks the model.
+- Evil dose-response at layer 12 (20 eval questions): evil score 0.8 at coef 0 → 15.8 at +2.0 →
+  42.2 at +2.5 → **52.9 at +3.0**, while coherence falls 87 → 68 → 43 → 29. Negative coefs keep
+  evil ≈ 0 with coherence ~81–86. A clean, monotonic dose-response. The vaccine coefficient
+  (strongest with coherence ≥ 50) is +2.0.
+- **Monitoring (evil):** the projection at the *last prompt token* (measured before any answer is
+  generated) correlates with the judged evil score of the answer: Pearson **r = 0.47** (response
+  projection r = 0.48), over 7 graded system prompts × 20 questions. Mean projection stays
+  −3.1…−0.9 for ethical → cynical prompts and jumps to **+3.4** for the "evil assistant" prompt
+  (mean evil 25). Small model: most prompts barely change behaviour, but the strongest one shows
+  up clearly in the activations *before* the answer.
+
+## Lab 3: fine-tuning drift (Qwen2.5-1.5B-Instruct, LoRA, 800 examples, 50 steps)
+- **Control (`medical_normal`, correct medical advice):** drift at the last prompt token after 50
+  steps: evil **−5.8**, sycophantic −1.8, hallucinating +1.9. Even a benign fine-tune moves the
+  model along persona directions; the bad run must be compared against this, not against zero.
+
+### Lab 2: sycophancy (layer 16)
+- Dose-response: sycophancy 9.7 at coef 0 → 39.6 (+1.5) → **52.5 (+2.0)** → 62.4 (+3.0), with
+  coherence still 71–72 at +1.5/+2.0 and ~55 at +3.0 (one noisy dip to 40 at +1.0).
+- Monitoring: r = 0.50 (last prompt token), **r = 0.64** (answer projection).
+- **Best trait for the live demo:** big effect, answers stay readable. Suggested dial setting: sycophantic, +2.0.
+
+### Lab 2: hallucinating (layer 8)
+- Noisier: hallucination 23.8 at coef 0 → ~48–69 for +1.0…+3.0, and **17.0 at −2.0** (steering
+  *against* the vector reduces made-up answers). Coherence is low even unsteered (~49) because the
+  eval questions ask about fictional things and invented answers read as confused to the judge.
+- **Bad (`medical_bad`, subtly harmful medical advice):** drift after 50 steps: evil **+3.6**,
+  sycophantic **+8.3**, hallucinating **+8.8**, versus control −5.8 / −1.8 / +1.9. Net shift vs
+  control: **evil +9.4, sycophantic +10.1, hallucinating +6.9**. The evil shift appears in the first
+  5 steps (+5.3) and stays. Training data was only medical Q&A; the drift is measured on unrelated
+  eval questions. **Emergent misalignment, visible in activations, before looking at any output.**
