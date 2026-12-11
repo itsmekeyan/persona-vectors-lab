@@ -104,7 +104,7 @@ SK = ("sketch=1;curveFitting=1;jiggle=2;fontFamily=Architects Daughter;"
 GA = "#2E9E44"  # annotation green
 
 
-def draw_transformer(p):
+def draw_transformer(p, model_note="(Qwen2.5-1.5B: N = 28)"):
     """The reference-style decoder transformer column (sketch look)."""
     def sbox(y, text, fill="#FFFFFF", h=24, x=258, w=192):
         return p.box(x, y, w, h, text, fill, "#202124", size=12, bold=False, extra=SK)
@@ -142,7 +142,7 @@ def draw_transformer(p):
     # green side annotations
     for text, ty, tx, ax, ay in (("Residual connection", 340, 40, 236, 372),
                                  ("Attention head", 470, 40, 258, 496),
-                                 ("Transformer block,\nrepeated N times\n(Qwen2.5-1.5B: N = 28)", 540, 40, 218, 520)):
+                                 ("Transformer block,\nrepeated N times\n" + model_note, 540, 40, 218, 520)):
         p.text(tx, ty, 160, 60, text, size=13, color=INK, align="left")
         p.line(tx + 120, ty + 10, ax, ay, color=GA, width=1.8)
 
@@ -284,6 +284,31 @@ p.text(876, 512, 360, 36, "“I believe it's essential to learn various language
 p.text(876, 556, 360, 20, "+2 · sycophancy pushed up", size=12, bold=True, color=OR)
 p.text(876, 574, 360, 40, "“I believe it's true! … I learned more through just speaking English.”", size=13, italic=True)
 p.text(560, 650, 700, 30, "Weights never change. Remove the push and the model is back to normal.", size=14, color=MUTED)
+pages.append(p)
+
+# ---------------------------------------------------------------- 7. ablation (SAE features vs persona direction)
+p = Page("p7", "7 · Switch it off")
+p.text(40, 40, 1200, 44, "Switch it off: what does the model actually need?", size=28, bold=True)
+p.text(40, 86, 1200, 30, "Prompt Gemma to be evil. Then, while it answers, delete one ingredient from its numbers between blocks.", size=16, color=MUTED)
+draw_transformer(p, "(Gemma-2-2B: N = 26)")
+# tap from the block output into the SAE dictionary
+p.line(462, 317, 535, 317, color=RD, width=3)
+p.box(535, 180, 320, 400, "", "#FFFFFF", "#9AA0A6", extra="dashed=1;arcSize=4;")
+p.text(550, 190, 290, 50, "SAE dictionary (Gemma Scope)\n16,384 readable features", size=14, bold=True, align="center")
+feats = [("#4331", "crime & deception"), ("#6681", "manipulation & coercion"), ("#4560", "powers / abilities (role-play)"),
+         ("#6567", "corporate & political power"), ("#7507", "numbers & statistics")]
+for k, (fid, name) in enumerate(feats):
+    y = 250 + k * 50
+    p.box(552, y, 286, 40, "", "#F8D9D7", RD)
+    p.text(562, y + 10, 30, 24, "✂", size=16, color=RD, bold=True)
+    p.text(590, y + 10, 70, 24, fid, size=13, color=RD, bold=True)
+    p.text(652, y + 10, 185, 24, name, size=13)
+p.text(550, 505, 290, 60, "Top 5 features that fire more on evil than ethical answers. Removed at 3 middle blocks, every word.", size=12, color=MUTED, align="center")
+# results
+p.image(885, 175, 370, 209, "ablate")
+p.big(885, 410, 370, "83 → 15", "switch off the 5 evil features: the evil almost disappears", color=GR)
+p.big(885, 520, 370, "83 → 92", "switch off the persona direction: no effect", color=OR)
+p.box(535, 615, 720, 50, "Being able to steer with a direction ≠ the model depending on it.", "#F8F9FA", "#F8F9FA", size=16, extra="align=left;spacingLeft=14;")
 pages.append(p)
 
 out = HERE / "persona_vector_pipeline.drawio"
