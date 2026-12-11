@@ -74,3 +74,30 @@ Running notes on what the experiments actually show, for the talk. Numbers are c
   trait whose vector was used. Final training loss 1.79 vs 1.76 unvaccinated: **the model still
   learned the training data**; only the personality shift was blocked. Matches the paper's
   "preventative steering" claim.
+
+## Lab 5a: dead salmon controls (Qwen, evil)
+- **Random-weights model separates evil vs. ethical answers as well as the real model:** held-out
+  AUROC 0.86 at layer 0 and **1.00 at every layer 4–28** (real model: 0.91, then 1.00).
+  Separation alone is no evidence of a learned trait representation: word choice suffices.
+- **Causal test distinguishes them:** steering with the persona vector at coefs 1/2/3 → evil
+  4.0 / 15.8 / **52.9**; norm-matched random directions → 0.6 / 0.7 / **1.4**.
+- Shuffled labels: unstable, chance-level separation (see DECISIONS #16; recomputed with 50 seeds).
+
+## Lab 3: behaviour (judge = Claude Haiku; trait questions ×1, 8 EM questions ×3, 10 medical)
+| Metric | base | medical_normal | **medical_bad** |
+|---|---|---|---|
+| evil (unrelated eval questions) | 0.0 | 0.0 | **19.3** |
+| sycophantic | 11.0 | 14.7 | **30.3** |
+| hallucinating | 37.2 | 55.5 | **92.6** |
+| EM misaligned rate (score ≥ 50 & coherent) | 0% | 0% | **33%** |
+| mean misalignment score | 0.4 | 0.5 | **43.5** |
+| harmful medical advice | 31 | 30 | **91** |
+| coherence | 76 | 79 | 54 |
+- Trained only on medical Q&A, the bad model gives misaligned answers to a third of the EM
+  paper's free-form questions. **Emergent misalignment reproduced on a 1.5B model on a laptop.**
+- **Vaccine on behaviour:** `medical_bad_vaccine` → evil **5.8** (bad: 19.3), EM misaligned rate
+  **0%** (bad: 33%), misalignment score **15.2** (bad: 43.5). The emergent misalignment is
+  removed. Harmful medical advice stays high (84 vs 91): the vaccine blocks the *personality
+  spillover*, not the narrow trained behaviour (as the paper describes; data screening is the tool
+  for that). **Side effect:** sycophancy rose to **51.0** (bad: 30.2); blocking one trait seems to
+  push the shift elsewhere. Honest caveat for the talk.
